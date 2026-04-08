@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIX Protocol Message &amp; Tag Reference</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #161b22;
+    --bg3: #1c2230;
+    --bg4: #222836;
+    --border: #2d3748;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #4299e1;
+    --accent-hover: #63b3ed;
+    --accent-dim: rgba(66,153,225,0.15);
+    --green: #48bb78;
+    --green-dim: rgba(72,187,120,0.15);
+    --purple: #9f7aea;
+    --purple-dim: rgba(159,122,234,0.15);
+    --orange: #ed8936;
+    --orange-dim: rgba(237,137,54,0.15);
+    --red: #fc8181;
+    --red-dim: rgba(252,129,129,0.15);
+    --teal: #38b2ac;
+    --teal-dim: rgba(56,178,172,0.15);
+    --yellow: #f6e05e;
+    --yellow-dim: rgba(246,224,94,0.15);
+    --highlight-bg: rgba(255,220,50,0.25);
+    --highlight-text: #fde68a;
+    --radius: 6px;
+    --mono: 'Fira Mono', 'Cascadia Code', 'Consolas', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── LAYOUT ── */
+  .page-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .page-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .page-header .subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 220px;
+    max-width: 460px;
+    margin-left: auto;
+  }
+
+  #searchInput {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 7px 12px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #searchInput:focus { border-color: var(--accent); }
+  #searchInput::placeholder { color: var(--text-dim); }
+
+  #matchCount {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .layout {
+    display: flex;
+    min-height: calc(100vh - 57px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+    position: sticky;
+    top: 57px;
+    height: calc(100vh - 57px);
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 4px 0;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 8px 16px 4px;
+  }
+
+  .sidebar a {
+    display: block;
+    padding: 6px 16px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.1s, color 0.1s;
+    border-left: 3px solid transparent;
+  }
+
+  .sidebar a:hover {
+    background: var(--bg3);
+    color: var(--text);
+    border-left-color: var(--border);
+  }
+
+  .sidebar a.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    flex: 1;
+    padding: 24px;
+    overflow-x: auto;
+    max-width: 1200px;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    margin-bottom: 48px;
+    scroll-margin-top: 70px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .category-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .badge-session  { background: var(--accent-dim);  color: var(--accent); }
+  .badge-order    { background: var(--green-dim);   color: var(--green); }
+  .badge-mktdata  { background: var(--purple-dim);  color: var(--purple); }
+  .badge-post     { background: var(--orange-dim);  color: var(--orange); }
+  .badge-fx       { background: var(--teal-dim);    color: var(--teal); }
+  .badge-enum     { background: var(--yellow-dim);  color: var(--yellow); }
+  .badge-header   { background: var(--red-dim);     color: var(--red); }
+  .badge-itch     { background: rgba(159,122,234,0.2); color: var(--purple); }
+  .badge-ouch     { background: rgba(56,178,172,0.2); color: var(--teal); }
+
+  /* ── MESSAGE CARDS ── */
+  .msg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+    gap: 16px;
+  }
+
+  .msg-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .msg-card:hover { border-color: var(--bg4); }
+
+  .msg-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .msg-type-tag {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 32px;
+    text-align: center;
+  }
+
+  .msg-name { font-size: 15px; font-weight: 600; }
+
+  .direction-badge {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: var(--bg3);
+    color: var(--text-muted);
+  }
+
+  .msg-card-body { padding: 12px 14px; }
+
+  .tags-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .tag-pill {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3px 8px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text-muted);
+    cursor: default;
+    transition: background 0.1s;
+  }
+
+  .tag-pill:hover { background: var(--bg4); color: var(--text); }
+
+  .tag-pill .tag-num { color: var(--text-dim); font-size: 11px; }
+
+  .example-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+
+  .fix-field { display: inline-block; }
+  .fix-tag   { color: var(--accent); }
+  .fix-eq    { color: var(--text-dim); }
+  .fix-val   { color: var(--green); }
+  .fix-sep   { color: var(--text-dim); opacity: 0.5; }
+  .fix-comment { color: var(--text-dim); font-style: italic; }
+
+  /* ── ENUM TABLES ── */
+  .enum-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 16px;
+  }
+
+  .enum-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .enum-card-header {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .enum-card-header .tag-ref {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: 6px;
+  }
+
+  .enum-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .enum-table th {
+    text-align: left;
+    padding: 6px 14px;
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .enum-table td {
+    padding: 5px 14px;
+    border-bottom: 1px solid rgba(45,55,72,0.5);
+  }
+
+  .enum-table tr:last-child td { border-bottom: none; }
+
+  .enum-table tr:hover td { background: var(--bg3); }
+
+  .enum-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  /* ── HEADER TAGS TABLE ── */
+  .tags-full-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  .tags-full-table th {
+    text-align: left;
+    padding: 8px 16px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  .tags-full-table td {
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(45,55,72,0.4);
+    vertical-align: top;
+  }
+
+  .tags-full-table tr:last-child td { border-bottom: none; }
+  .tags-full-table tr:hover td { background: var(--bg3); }
+
+  .tag-id {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 13px;
+  }
+
+  .tag-name-cell { font-weight: 600; }
+  .tag-desc { color: var(--text-muted); }
+  .tag-required { color: var(--red); font-size: 11px; font-weight: 700; }
+  .tag-optional { color: var(--text-dim); font-size: 11px; }
+
+  /* ── ITCH / OUCH TABLES ── */
+  .protocol-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .protocol-table th {
+    text-align: left;
+    padding: 8px 14px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  .protocol-table td {
+    padding: 7px 14px;
+    border-bottom: 1px solid rgba(45,55,72,0.4);
+  }
+
+  .protocol-table tr:last-child td { border-bottom: none; }
+  .protocol-table tr:hover td { background: var(--bg3); }
+
+  .msg-type-code {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .dir-arrow { color: var(--text-muted); }
+
+  /* ── COLOR-CODED by CATEGORY ── */
+  .cat-session  .msg-type-tag { color: var(--accent); }
+  .cat-order    .msg-type-tag { color: var(--green); }
+  .cat-mktdata  .msg-type-tag { color: var(--purple); }
+  .cat-post     .msg-type-tag { color: var(--orange); }
+  .cat-fx       .msg-type-tag { color: var(--teal); }
+
+  .cat-session  .msg-card-header { border-bottom-color: rgba(66,153,225,0.3); }
+  .cat-order    .msg-card-header { border-bottom-color: rgba(72,187,120,0.3); }
+  .cat-mktdata  .msg-card-header { border-bottom-color: rgba(159,122,234,0.3); }
+  .cat-post     .msg-card-header { border-bottom-color: rgba(237,137,54,0.3); }
+  .cat-fx       .msg-card-header { border-bottom-color: rgba(56,178,172,0.3); }
+
+  /* ── SEARCH STATES ── */
+  .hidden-by-search { display: none !important; }
+
+  mark {
+    background: var(--highlight-bg);
+    color: var(--highlight-text);
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-dim);
+    display: none;
+  }
+
+  .no-results.visible { display: block; }
+
+  /* ── FX NOTE BOX ── */
+  .note-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .note-box strong { color: var(--teal); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #4a5568; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    main { padding: 16px; }
+    .msg-grid { grid-template-columns: 1fr; }
+    .enum-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════  HEADER  ═══════════════════════════ -->
+<header class="page-header">
+  <div>
+    <h1>FIX Protocol Reference</h1>
+    <div class="subtitle">Messages · Tags · Enumerations · ITCH · OUCH</div>
+  </div>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search tags, messages, values… ( / )" autocomplete="off" spellcheck="false">
+    <span id="matchCount"></span>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ═══════════════════════════  SIDEBAR  ═══════════════════════════ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">FIX Messages</div>
+    <a href="#session">Session Messages</a>
+    <a href="#orders">Order Messages</a>
+    <a href="#mktdata">Market Data</a>
+    <a href="#posttrade">Post-Trade / Alloc</a>
+    <a href="#fx">FX-Specific</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Reference</div>
+    <a href="#enums">Field Enumerations</a>
+    <a href="#headertags">Header &amp; Trailer Tags</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Other Protocols</div>
+    <a href="#itch">ITCH 5.0</a>
+    <a href="#ouch">OUCH</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════  MAIN  ═══════════════════════════ -->
+<main id="mainContent">
+
+<!-- ─────────────────────────  NO RESULTS  ───────────────────────── -->
+<div class="no-results" id="noResults">No matches found. Try a different search term.</div>
+
+<!-- ══════════════════  SECTION 1: SESSION  ══════════════════ -->
+<section class="section" id="session" data-category="session">
+  <div class="section-header">
+    <h2>Session Messages</h2>
+    <span class="category-badge badge-session">Session Layer</span>
+  </div>
+
+  <div class="msg-grid">
+
+    <!-- Logon -->
+    <div class="msg-card cat-session searchable" data-text="logon a encryptmethod heartbtint resetseqnumflag username password 98 108 141 553 554 session">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">A</span>
+        <span class="msg-name">Logon</span>
+        <span class="direction-badge">Bidirectional</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">EncryptMethod <span class="tag-num">(98)</span></span>
+          <span class="tag-pill">HeartBtInt <span class="tag-num">(108)</span></span>
+          <span class="tag-pill">ResetSeqNumFlag <span class="tag-num">(141)</span></span>
+          <span class="tag-pill">Username <span class="tag-num">(553)</span></span>
+          <span class="tag-pill">Password <span class="tag-num">(554)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">8</span><span class="fix-eq">=</span><span class="fix-val">FIX.4.4</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">9</span><span class="fix-eq">=</span><span class="fix-val">80</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">A</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">34</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">49</span><span class="fix-eq">=</span><span class="fix-val">CLIENT</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">56</span><span class="fix-eq">=</span><span class="fix-val">BROKER</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">52</span><span class="fix-eq">=</span><span class="fix-val">20240101-09:00:00.000</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">98</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>EncryptMethod=None</i> </span>
+<span class="fix-field"><span class="fix-tag">108</span><span class="fix-eq">=</span><span class="fix-val">30</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>HeartBtInt=30s</i> </span>
+<span class="fix-field"><span class="fix-tag">553</span><span class="fix-eq">=</span><span class="fix-val">user1</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">554</span><span class="fix-eq">=</span><span class="fix-val">pass</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">147</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout -->
+    <div class="msg-card cat-session searchable" data-text="logout 5 text 58 session">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">5</span>
+        <span class="msg-name">Logout</span>
+        <span class="direction-badge">Bidirectional</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">Text <span class="tag-num">(58)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">5</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">58</span><span class="fix-eq">=</span><span class="fix-val">Session terminated by user</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">042</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heartbeat -->
+    <div class="msg-card cat-session searchable" data-text="heartbeat 0 testreqid 112 session">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">0</span>
+        <span class="msg-name">Heartbeat</span>
+        <span class="direction-badge">Bidirectional</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">TestReqID <span class="tag-num">(112)</span> <span style="color:var(--text-dim);font-size:10px">optional</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">52</span><span class="fix-eq">=</span><span class="fix-val">20240101-09:00:30.000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">019</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TestRequest -->
+    <div class="msg-card cat-session searchable" data-text="testrequest test request 1 testreqid 112 session">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">1</span>
+        <span class="msg-name">TestRequest</span>
+        <span class="direction-badge">Bidirectional</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">TestReqID <span class="tag-num">(112)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">112</span><span class="fix-eq">=</span><span class="fix-val">TEST-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">077</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ResendRequest -->
+    <div class="msg-card cat-session searchable" data-text="resendrequest resend request 2 beginseqno endseqno 7 16 session gap">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">2</span>
+        <span class="msg-name">ResendRequest</span>
+        <span class="direction-badge">Bidirectional</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">BeginSeqNo <span class="tag-num">(7)</span></span>
+          <span class="tag-pill">EndSeqNo <span class="tag-num">(16)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">7</span><span class="fix-eq">=</span><span class="fix-val">5</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">16</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>EndSeqNo=0 means request all</i> </span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">201</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SequenceReset -->
+    <div class="msg-card cat-session searchable" data-text="sequencereset sequence reset 4 gapfillflag newseqno 123 36 session">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">4</span>
+        <span class="msg-name">SequenceReset</span>
+        <span class="direction-badge">Bidirectional</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">GapFillFlag <span class="tag-num">(123)</span></span>
+          <span class="tag-pill">NewSeqNo <span class="tag-num">(36)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">4</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">123</span><span class="fix-eq">=</span><span class="fix-val">Y</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>GapFill mode</i> </span><span class="fix-field"><span class="fix-tag">36</span><span class="fix-eq">=</span><span class="fix-val">10</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">088</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reject -->
+    <div class="msg-card cat-session searchable" data-text="reject 3 refseqnum reftagid refmsgtype sessionrejectreason text 45 371 372 373 58 session">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">3</span>
+        <span class="msg-name">Reject</span>
+        <span class="direction-badge">→ Counterparty</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">RefSeqNum <span class="tag-num">(45)</span></span>
+          <span class="tag-pill">RefTagID <span class="tag-num">(371)</span></span>
+          <span class="tag-pill">RefMsgType <span class="tag-num">(372)</span></span>
+          <span class="tag-pill">SessionRejectReason <span class="tag-num">(373)</span></span>
+          <span class="tag-pill">Text <span class="tag-num">(58)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">3</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">45</span><span class="fix-eq">=</span><span class="fix-val">12</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">371</span><span class="fix-eq">=</span><span class="fix-val">55</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">372</span><span class="fix-eq">=</span><span class="fix-val">D</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">373</span><span class="fix-eq">=</span><span class="fix-val">5</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>ValueIsIncorrect</i> </span>
+<span class="fix-field"><span class="fix-tag">58</span><span class="fix-eq">=</span><span class="fix-val">Invalid Symbol</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">155</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /msg-grid -->
+</section>
+
+<!-- ══════════════════  SECTION 2: ORDERS  ══════════════════ -->
+<section class="section" id="orders" data-category="order">
+  <div class="section-header">
+    <h2>Order Messages</h2>
+    <span class="category-badge badge-order">Order Management</span>
+  </div>
+
+  <div class="msg-grid">
+
+    <!-- NewOrderSingle -->
+    <div class="msg-card cat-order searchable" data-text="newordersingle new order single D clordid symbol side transacttime ordtype orderqty price timeinforce handlinst exdestination account currency securitytype 11 55 54 60 40 38 44 59 21 100 1 15 167 order">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">D</span>
+        <span class="msg-name">NewOrderSingle</span>
+        <span class="direction-badge">Client → Broker</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">ClOrdID <span class="tag-num">(11)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+          <span class="tag-pill">Side <span class="tag-num">(54)</span></span>
+          <span class="tag-pill">TransactTime <span class="tag-num">(60)</span></span>
+          <span class="tag-pill">OrdType <span class="tag-num">(40)</span></span>
+          <span class="tag-pill">OrderQty <span class="tag-num">(38)</span></span>
+          <span class="tag-pill">Price <span class="tag-num">(44)</span></span>
+          <span class="tag-pill">TimeInForce <span class="tag-num">(59)</span></span>
+          <span class="tag-pill">HandlInst <span class="tag-num">(21)</span></span>
+          <span class="tag-pill">ExDestination <span class="tag-num">(100)</span></span>
+          <span class="tag-pill">Account <span class="tag-num">(1)</span></span>
+          <span class="tag-pill">Currency <span class="tag-num">(15)</span></span>
+          <span class="tag-pill">SecurityType <span class="tag-num">(167)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">D</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">11</span><span class="fix-eq">=</span><span class="fix-val">ORD-20240101-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">AAPL</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">54</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Buy</i> </span><span class="fix-field"><span class="fix-tag">40</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Limit</i> </span>
+<span class="fix-field"><span class="fix-tag">38</span><span class="fix-eq">=</span><span class="fix-val">1000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">44</span><span class="fix-eq">=</span><span class="fix-val">185.50</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">59</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Day</i> </span>
+<span class="fix-field"><span class="fix-tag">21</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">60</span><span class="fix-eq">=</span><span class="fix-val">20240101-09:30:00.000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">212</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ExecutionReport -->
+    <div class="msg-card cat-order searchable" data-text="executionreport execution report 8 orderid clordid execid exectype ordstatus symbol side leavesqty cumqty avgpx lastqty lastpx text 37 11 17 150 39 55 54 151 14 6 32 31 58 order">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">8</span>
+        <span class="msg-name">ExecutionReport</span>
+        <span class="direction-badge">Broker → Client</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">OrderID <span class="tag-num">(37)</span></span>
+          <span class="tag-pill">ClOrdID <span class="tag-num">(11)</span></span>
+          <span class="tag-pill">ExecID <span class="tag-num">(17)</span></span>
+          <span class="tag-pill">ExecType <span class="tag-num">(150)</span></span>
+          <span class="tag-pill">OrdStatus <span class="tag-num">(39)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+          <span class="tag-pill">Side <span class="tag-num">(54)</span></span>
+          <span class="tag-pill">LeavesQty <span class="tag-num">(151)</span></span>
+          <span class="tag-pill">CumQty <span class="tag-num">(14)</span></span>
+          <span class="tag-pill">AvgPx <span class="tag-num">(6)</span></span>
+          <span class="tag-pill">LastQty <span class="tag-num">(32)</span></span>
+          <span class="tag-pill">LastPx <span class="tag-num">(31)</span></span>
+          <span class="tag-pill">Text <span class="tag-num">(58)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">8</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">37</span><span class="fix-eq">=</span><span class="fix-val">BROKER-9876</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">11</span><span class="fix-eq">=</span><span class="fix-val">ORD-20240101-001</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">17</span><span class="fix-eq">=</span><span class="fix-val">EXEC-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">150</span><span class="fix-eq">=</span><span class="fix-val">F</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Trade</i> </span>
+<span class="fix-field"><span class="fix-tag">39</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Filled</i> </span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">AAPL</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">54</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">32</span><span class="fix-eq">=</span><span class="fix-val">1000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">31</span><span class="fix-eq">=</span><span class="fix-val">185.50</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">151</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">14</span><span class="fix-eq">=</span><span class="fix-val">1000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">6</span><span class="fix-eq">=</span><span class="fix-val">185.50</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">188</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OrderCancelRequest -->
+    <div class="msg-card cat-order searchable" data-text="ordercancelrequest order cancel request F origclordid clordid symbol side transacttime orderqty 41 11 55 54 60 38 order">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">F</span>
+        <span class="msg-name">OrderCancelRequest</span>
+        <span class="direction-badge">Client → Broker</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">OrigClOrdID <span class="tag-num">(41)</span></span>
+          <span class="tag-pill">ClOrdID <span class="tag-num">(11)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+          <span class="tag-pill">Side <span class="tag-num">(54)</span></span>
+          <span class="tag-pill">TransactTime <span class="tag-num">(60)</span></span>
+          <span class="tag-pill">OrderQty <span class="tag-num">(38)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">F</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">41</span><span class="fix-eq">=</span><span class="fix-val">ORD-20240101-001</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">11</span><span class="fix-eq">=</span><span class="fix-val">CXL-20240101-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">AAPL</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">54</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">38</span><span class="fix-eq">=</span><span class="fix-val">1000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">60</span><span class="fix-eq">=</span><span class="fix-val">20240101-09:35:00.000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">099</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OrderCancelReplaceRequest -->
+    <div class="msg-card cat-order searchable" data-text="ordercancelreplacerequest order cancel replace request G origclordid clordid symbol side transacttime ordtype orderqty price 41 11 55 54 60 40 38 44 order amend">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">G</span>
+        <span class="msg-name">OrderCancelReplaceRequest</span>
+        <span class="direction-badge">Client → Broker</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">OrigClOrdID <span class="tag-num">(41)</span></span>
+          <span class="tag-pill">ClOrdID <span class="tag-num">(11)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+          <span class="tag-pill">Side <span class="tag-num">(54)</span></span>
+          <span class="tag-pill">TransactTime <span class="tag-num">(60)</span></span>
+          <span class="tag-pill">OrdType <span class="tag-num">(40)</span></span>
+          <span class="tag-pill">OrderQty <span class="tag-num">(38)</span></span>
+          <span class="tag-pill">Price <span class="tag-num">(44)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">G</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">41</span><span class="fix-eq">=</span><span class="fix-val">ORD-20240101-001</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">11</span><span class="fix-eq">=</span><span class="fix-val">AMD-20240101-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">AAPL</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">54</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">40</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">38</span><span class="fix-eq">=</span><span class="fix-val">2000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">44</span><span class="fix-eq">=</span><span class="fix-val">184.00</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">60</span><span class="fix-eq">=</span><span class="fix-val">20240101-09:32:00.000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">133</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OrderCancelReject -->
+    <div class="msg-card cat-order searchable" data-text="ordercancelreject order cancel reject 9 orderid clordid origclordid ordstatus cxlrejreason cxlrejresponseto 37 11 41 39 102 434 order">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">9</span>
+        <span class="msg-name">OrderCancelReject</span>
+        <span class="direction-badge">Broker → Client</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">OrderID <span class="tag-num">(37)</span></span>
+          <span class="tag-pill">ClOrdID <span class="tag-num">(11)</span></span>
+          <span class="tag-pill">OrigClOrdID <span class="tag-num">(41)</span></span>
+          <span class="tag-pill">OrdStatus <span class="tag-num">(39)</span></span>
+          <span class="tag-pill">CxlRejReason <span class="tag-num">(102)</span></span>
+          <span class="tag-pill">CxlRejResponseTo <span class="tag-num">(434)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">9</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">37</span><span class="fix-eq">=</span><span class="fix-val">BROKER-9876</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">11</span><span class="fix-eq">=</span><span class="fix-val">CXL-20240101-001</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">41</span><span class="fix-eq">=</span><span class="fix-val">ORD-20240101-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">39</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Filled, can't cancel</i> </span>
+<span class="fix-field"><span class="fix-tag">102</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>TooLateToCancel</i> </span><span class="fix-field"><span class="fix-tag">434</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">188</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OrderStatusRequest -->
+    <div class="msg-card cat-order searchable" data-text="orderstatusrequest order status request H clordid symbol side 11 55 54 order">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">H</span>
+        <span class="msg-name">OrderStatusRequest</span>
+        <span class="direction-badge">Client → Broker</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">ClOrdID <span class="tag-num">(11)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+          <span class="tag-pill">Side <span class="tag-num">(54)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">H</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">11</span><span class="fix-eq">=</span><span class="fix-val">ORD-20240101-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">AAPL</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">54</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">066</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════  SECTION 3: MARKET DATA  ══════════════════ -->
+<section class="section" id="mktdata" data-category="mktdata">
+  <div class="section-header">
+    <h2>Market Data Messages</h2>
+    <span class="category-badge badge-mktdata">Market Data</span>
+  </div>
+
+  <div class="msg-grid">
+
+    <!-- MarketDataRequest -->
+    <div class="msg-card cat-mktdata searchable" data-text="marketdatarequest market data request V mdreqid subscriptionrequesttype marketdepth mdupdatetype nomdentrytypes mdentrytype norelatedsym symbol 262 263 264 265 267 269 146 55 market data">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">V</span>
+        <span class="msg-name">MarketDataRequest</span>
+        <span class="direction-badge">Client → Feed</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">MDReqID <span class="tag-num">(262)</span></span>
+          <span class="tag-pill">SubscriptionRequestType <span class="tag-num">(263)</span></span>
+          <span class="tag-pill">MarketDepth <span class="tag-num">(264)</span></span>
+          <span class="tag-pill">MDUpdateType <span class="tag-num">(265)</span></span>
+          <span class="tag-pill">NoMDEntryTypes <span class="tag-num">(267)</span></span>
+          <span class="tag-pill">MDEntryType <span class="tag-num">(269)</span></span>
+          <span class="tag-pill">NoRelatedSym <span class="tag-num">(146)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">V</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">262</span><span class="fix-eq">=</span><span class="fix-val">MDREQ-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">263</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Subscribe</i> </span>
+<span class="fix-field"><span class="fix-tag">264</span><span class="fix-eq">=</span><span class="fix-val">5</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>5-level depth</i> </span><span class="fix-field"><span class="fix-tag">265</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Full refresh</i> </span>
+<span class="fix-field"><span class="fix-tag">267</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">269</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">269</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Bid + Offer</i> </span>
+<span class="fix-field"><span class="fix-tag">146</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">EURUSD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">044</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MarketDataSnapshotFullRefresh -->
+    <div class="msg-card cat-mktdata searchable" data-text="marketdatasnapshotfullrefresh market data snapshot full refresh W mdreqid symbol nomdentries mdentrytype mdentrypx mdentrysize mdentrydate mdentryime 262 55 268 269 270 271 272 273 market data">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">W</span>
+        <span class="msg-name">MarketDataSnapshotFullRefresh</span>
+        <span class="direction-badge">Feed → Client</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">MDReqID <span class="tag-num">(262)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+          <span class="tag-pill">NoMDEntries <span class="tag-num">(268)</span></span>
+          <span class="tag-pill">MDEntryType <span class="tag-num">(269)</span></span>
+          <span class="tag-pill">MDEntryPx <span class="tag-num">(270)</span></span>
+          <span class="tag-pill">MDEntrySize <span class="tag-num">(271)</span></span>
+          <span class="tag-pill">MDEntryDate <span class="tag-num">(272)</span></span>
+          <span class="tag-pill">MDEntryTime <span class="tag-num">(273)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">W</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">262</span><span class="fix-eq">=</span><span class="fix-val">MDREQ-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">EURUSD</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">268</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">269</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">270</span><span class="fix-eq">=</span><span class="fix-val">1.08920</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">271</span><span class="fix-eq">=</span><span class="fix-val">1000000</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Bid</i> </span>
+<span class="fix-field"><span class="fix-tag">269</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">270</span><span class="fix-eq">=</span><span class="fix-val">1.08935</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">271</span><span class="fix-eq">=</span><span class="fix-val">1000000</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Offer</i> </span>
+<span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">177</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MarketDataIncrementalRefresh -->
+    <div class="msg-card cat-mktdata searchable" data-text="marketdataincrementalrefresh market data incremental refresh X mdreqid nomdentries mdupdateaction mdentrytype symbol mdentrypx mdentrysize 262 268 279 269 55 270 271 market data">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">X</span>
+        <span class="msg-name">MarketDataIncrementalRefresh</span>
+        <span class="direction-badge">Feed → Client</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">MDReqID <span class="tag-num">(262)</span></span>
+          <span class="tag-pill">NoMDEntries <span class="tag-num">(268)</span></span>
+          <span class="tag-pill">MDUpdateAction <span class="tag-num">(279)</span></span>
+          <span class="tag-pill">MDEntryType <span class="tag-num">(269)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+          <span class="tag-pill">MDEntryPx <span class="tag-num">(270)</span></span>
+          <span class="tag-pill">MDEntrySize <span class="tag-num">(271)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">X</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">262</span><span class="fix-eq">=</span><span class="fix-val">MDREQ-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">268</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">279</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>New</i> </span><span class="fix-field"><span class="fix-tag">269</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Bid</i> </span>
+<span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">EURUSD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">270</span><span class="fix-eq">=</span><span class="fix-val">1.08922</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">271</span><span class="fix-eq">=</span><span class="fix-val">2000000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">099</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MarketDataRequestReject -->
+    <div class="msg-card cat-mktdata searchable" data-text="marketdatarequestreject market data request reject Y mdreqid mdreqrejreason text 262 281 58 market data">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">Y</span>
+        <span class="msg-name">MarketDataRequestReject</span>
+        <span class="direction-badge">Feed → Client</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">MDReqID <span class="tag-num">(262)</span></span>
+          <span class="tag-pill">MDReqRejReason <span class="tag-num">(281)</span></span>
+          <span class="tag-pill">Text <span class="tag-num">(58)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">Y</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">262</span><span class="fix-eq">=</span><span class="fix-val">MDREQ-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">281</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>UnknownSymbol</i> </span>
+<span class="fix-field"><span class="fix-tag">58</span><span class="fix-eq">=</span><span class="fix-val">Symbol FOOBAR not found</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">055</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SecurityListRequest -->
+    <div class="msg-card cat-mktdata searchable" data-text="securitylistrequest security list request x securityreqid securitylistrequesttype 320 559 market data">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">x</span>
+        <span class="msg-name">SecurityListRequest</span>
+        <span class="direction-badge">Client → Feed</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">SecurityReqID <span class="tag-num">(320)</span></span>
+          <span class="tag-pill">SecurityListRequestType <span class="tag-num">(559)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">x</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">320</span><span class="fix-eq">=</span><span class="fix-val">SECREQ-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">559</span><span class="fix-eq">=</span><span class="fix-val">4</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>AllSecurities</i> </span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">033</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SecurityList -->
+    <div class="msg-card cat-mktdata searchable" data-text="securitylist security list y securityreqid securityresponseid norelatedsym 320 322 146 market data">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">y</span>
+        <span class="msg-name">SecurityList</span>
+        <span class="direction-badge">Feed → Client</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">SecurityReqID <span class="tag-num">(320)</span></span>
+          <span class="tag-pill">SecurityResponseID <span class="tag-num">(322)</span></span>
+          <span class="tag-pill">NoRelatedSym <span class="tag-num">(146)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">y</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">320</span><span class="fix-eq">=</span><span class="fix-val">SECREQ-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">322</span><span class="fix-eq">=</span><span class="fix-val">SECRESP-001</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">146</span><span class="fix-eq">=</span><span class="fix-val">3</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">EURUSD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">GBPUSD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">USDJPY</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">200</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════  SECTION 4: POST-TRADE  ══════════════════ -->
+<section class="section" id="posttrade" data-category="post">
+  <div class="section-header">
+    <h2>Post-Trade / Allocation Messages</h2>
+    <span class="category-badge badge-post">Post-Trade</span>
+  </div>
+
+  <div class="msg-grid">
+
+    <!-- TradeCaptureReportRequest -->
+    <div class="msg-card cat-post searchable" data-text="tradecapturereportrequest trade capture report request AD traderequestid traderequesttype 568 569 post-trade allocation">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">AD</span>
+        <span class="msg-name">TradeCaptureReportRequest</span>
+        <span class="direction-badge">Client → Server</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">TradeRequestID <span class="tag-num">(568)</span></span>
+          <span class="tag-pill">TradeRequestType <span class="tag-num">(569)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">AD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">568</span><span class="fix-eq">=</span><span class="fix-val">TREQ-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">569</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>AllTrades</i> </span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">088</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TradeCaptureReport -->
+    <div class="msg-card cat-post searchable" data-text="tradecapturereport trade capture report AE tradereportid exectype symbol lastqty lastpx tradedate 571 150 55 32 31 75 post-trade allocation">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">AE</span>
+        <span class="msg-name">TradeCaptureReport</span>
+        <span class="direction-badge">Server → Client</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">TradeReportID <span class="tag-num">(571)</span></span>
+          <span class="tag-pill">ExecType <span class="tag-num">(150)</span></span>
+          <span class="tag-pill">Symbol <span class="tag-num">(55)</span></span>
+          <span class="tag-pill">LastQty <span class="tag-num">(32)</span></span>
+          <span class="tag-pill">LastPx <span class="tag-num">(31)</span></span>
+          <span class="tag-pill">TradeDate <span class="tag-num">(75)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">AE</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">571</span><span class="fix-eq">=</span><span class="fix-val">TCR-20240101-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">150</span><span class="fix-eq">=</span><span class="fix-val">F</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">EURUSD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">32</span><span class="fix-eq">=</span><span class="fix-val">1000000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">31</span><span class="fix-eq">=</span><span class="fix-val">1.08930</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">75</span><span class="fix-eq">=</span><span class="fix-val">20240101</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">099</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AllocationInstruction -->
+    <div class="msg-card cat-post searchable" data-text="allocationinstruction allocation instruction J allocid alloctranstype noorders noallocs 70 71 73 78 post-trade allocation">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">J</span>
+        <span class="msg-name">AllocationInstruction</span>
+        <span class="direction-badge">Client → Server</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">AllocID <span class="tag-num">(70)</span></span>
+          <span class="tag-pill">AllocTransType <span class="tag-num">(71)</span></span>
+          <span class="tag-pill">NoOrders <span class="tag-num">(73)</span></span>
+          <span class="tag-pill">NoAllocs <span class="tag-num">(78)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">J</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">70</span><span class="fix-eq">=</span><span class="fix-val">ALLOC-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">71</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>New</i> </span>
+<span class="fix-field"><span class="fix-tag">73</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">11</span><span class="fix-eq">=</span><span class="fix-val">ORD-20240101-001</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">78</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>2 allocations below...</i> </span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">188</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation -->
+    <div class="msg-card cat-post searchable" data-text="confirmation AK confirmid confirmstatus allocid 664 665 70 post-trade allocation">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">AK</span>
+        <span class="msg-name">Confirmation</span>
+        <span class="direction-badge">Server → Client</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">Key Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">ConfirmID <span class="tag-num">(664)</span></span>
+          <span class="tag-pill">ConfirmStatus <span class="tag-num">(665)</span></span>
+          <span class="tag-pill">AllocID <span class="tag-num">(70)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">AK</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">664</span><span class="fix-eq">=</span><span class="fix-val">CONF-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">665</span><span class="fix-eq">=</span><span class="fix-val">2</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Confirmed</i> </span>
+<span class="fix-field"><span class="fix-tag">70</span><span class="fix-eq">=</span><span class="fix-val">ALLOC-001</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">177</span></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════  SECTION 5: FX-SPECIFIC  ══════════════════ -->
+<section class="section" id="fx" data-category="fx">
+  <div class="section-header">
+    <h2>FX-Specific Orders</h2>
+    <span class="category-badge badge-fx">FX / Currency</span>
+  </div>
+
+  <div class="note-box">
+    <strong>Note:</strong> FX orders use NewOrderSingle (D) with currency-specific fields. SecurityType (167) identifies instrument type; SettlType (63) drives value date conventions.
+  </div>
+
+  <div class="msg-grid">
+
+    <!-- FX Spot -->
+    <div class="msg-card cat-fx searchable" data-text="fx spot order newordersingle currency settltype settldate 15 63 64 fxspot foreign exchange spot t+2">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">D</span>
+        <span class="msg-name">FX Spot Order</span>
+        <span class="direction-badge">Client → Broker</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">FX-Specific Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">Currency <span class="tag-num">(15)</span></span>
+          <span class="tag-pill">SettlType <span class="tag-num">(63)</span> = 0 (T+2)</span>
+          <span class="tag-pill">SettlDate <span class="tag-num">(64)</span></span>
+          <span class="tag-pill">SecurityType <span class="tag-num">(167)</span> = FXSPOT</span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">D</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">EUR/USD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">54</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">38</span><span class="fix-eq">=</span><span class="fix-val">1000000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">44</span><span class="fix-eq">=</span><span class="fix-val">1.08930</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">15</span><span class="fix-eq">=</span><span class="fix-val">EUR</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">63</span><span class="fix-eq">=</span><span class="fix-val">0</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Regular/T+2</i> </span>
+<span class="fix-field"><span class="fix-tag">64</span><span class="fix-eq">=</span><span class="fix-val">20240103</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">167</span><span class="fix-eq">=</span><span class="fix-val">FXSPOT</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">144</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FX Forward -->
+    <div class="msg-card cat-fx searchable" data-text="fx forward order newordersingle currency settltype settldate 15 63 64 fxfwd foreign exchange forward outright">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">D</span>
+        <span class="msg-name">FX Forward Order</span>
+        <span class="direction-badge">Client → Broker</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">FX-Specific Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">Currency <span class="tag-num">(15)</span></span>
+          <span class="tag-pill">SettlType <span class="tag-num">(63)</span> = 6 (Future)</span>
+          <span class="tag-pill">SettlDate <span class="tag-num">(64)</span></span>
+          <span class="tag-pill">SecurityType <span class="tag-num">(167)</span> = FXFWD</span>
+        </div>
+        <div class="example-block">
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">D</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">55</span><span class="fix-eq">=</span><span class="fix-val">EUR/USD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">54</span><span class="fix-eq">=</span><span class="fix-val">1</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">38</span><span class="fix-eq">=</span><span class="fix-val">5000000</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">44</span><span class="fix-eq">=</span><span class="fix-val">1.09540</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">15</span><span class="fix-eq">=</span><span class="fix-val">EUR</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">63</span><span class="fix-eq">=</span><span class="fix-val">6</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Future date</i> </span>
+<span class="fix-field"><span class="fix-tag">64</span><span class="fix-eq">=</span><span class="fix-val">20240401</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">167</span><span class="fix-eq">=</span><span class="fix-val">FXFWD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">166</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FX Swap -->
+    <div class="msg-card cat-fx searchable" data-text="fx swap foreign exchange swap legs tradecapturereport two legs fxswap">
+      <div class="msg-card-header">
+        <span class="msg-type-tag">AE</span>
+        <span class="msg-name">FX Swap (Trade Capture)</span>
+        <span class="direction-badge">Post-Trade</span>
+      </div>
+      <div class="msg-card-body">
+        <div class="tags-label">FX-Specific Tags</div>
+        <div class="tag-list">
+          <span class="tag-pill">SecurityType <span class="tag-num">(167)</span> = FXSWAP</span>
+          <span class="tag-pill">SettlDate <span class="tag-num">(64)</span> near leg</span>
+          <span class="tag-pill">SettlDate2 <span class="tag-num">(193)</span> far leg</span>
+          <span class="tag-pill">SettlCurrency <span class="tag-num">(120)</span></span>
+        </div>
+        <div class="example-block">
+<span class="fix-comment"> <i>Near leg: Buy 1M EUR/USD spot, Far leg: Sell 1M EUR/USD fwd</i> </span>
+<span class="fix-field"><span class="fix-tag">35</span><span class="fix-eq">=</span><span class="fix-val">AE</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">167</span><span class="fix-eq">=</span><span class="fix-val">FXSWAP</span><span class="fix-sep"> | </span></span>
+<span class="fix-field"><span class="fix-tag">64</span><span class="fix-eq">=</span><span class="fix-val">20240103</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Near settle</i> </span>
+<span class="fix-field"><span class="fix-tag">193</span><span class="fix-eq">=</span><span class="fix-val">20240201</span><span class="fix-sep"> | </span></span><span class="fix-comment"> <i>Far settle</i> </span>
+<span class="fix-field"><span class="fix-tag">120</span><span class="fix-eq">=</span><span class="fix-val">USD</span><span class="fix-sep"> | </span></span><span class="fix-field"><span class="fix-tag">10</span><span class="fix-eq">=</span><span class="fix-val">055</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FX-Specific Tags -->
+    <div class="msg-card cat-fx searchable" data-text="fx specific tags settlcurrency benchmarkcurvename settltype settldate ndf 120 221 63 64 foreign exchange">
+      <div class="msg-card-header">
+        <span class="msg-type-tag" style="color:var(--teal)">—</span>
+        <span class="msg-name">FX-Specific Tag Reference</span>
+        <span class="direction-badge">Reference</span>
+      </div>
+      <div class="msg-card-body">
+        <table class="tags-full-table" style="font-size:12px">
+          <thead><tr><th>Tag</th><th>Name</th><th>Usage</th></tr></thead>
+          <tbody>
+            <tr><td class="tag-id">15</td><td>Currency</td><td class="tag-desc">Base currency of transaction (e.g. EUR in EUR/USD)</td></tr>
+            <tr><td class="tag-id">63</td><td>SettlType</td><td class="tag-desc">0=T+2, 1=T+0, 2=T+1, 6=Forward date</td></tr>
+            <tr><td class="tag-id">64</td><td>SettlDate</td><td class="tag-desc">YYYYMMDD value date for near leg</td></tr>
+            <tr><td class="tag-id">120</td><td>SettlCurrency</td><td class="tag-desc">Settlement currency (counter currency)</td></tr>
+            <tr><td class="tag-id">193</td><td>SettlDate2</td><td class="tag-desc">Far leg settle date (swaps)</td></tr>
+            <tr><td class="tag-id">221</td><td>BenchmarkCurveName</td><td class="tag-desc">LIBOR/EURIBOR/SOFR for NDF fixings</td></tr>
+            <tr><td class="tag-id">167</td><td>SecurityType</td><td class="tag-desc">FXSPOT, FXFWD, FXSWAP, FXNDF</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════  SECTION 6: ENUMERATIONS  ══════════════════ -->
+<section class="section" id="enums" data-category="enums">
+  <div class="section-header">
+    <h2>Common Field Enumerations</h2>
+    <span class="category-badge badge-enum">Field Values</span>
+  </div>
+
+  <div class="enum-grid">
+
+    <!-- MsgType 35 -->
+    <div class="enum-card searchable" data-text="msgtype 35 heartbeat testrequest resendrequest reject sequencereset logout executionreport ordercancelreject logon newordersingle ordercancelrequest ordercancelreplace marketdatarequest marketdatasnapshot marketdataincremental enumeration">
+      <div class="enum-card-header">MsgType <span class="tag-ref">(35)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Name</th><th style="color:var(--text-dim);font-size:10px">Category</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val" style="color:var(--accent)">0</td><td>Heartbeat</td><td style="color:var(--text-dim);font-size:11px">Session</td></tr>
+          <tr><td class="enum-val" style="color:var(--accent)">1</td><td>TestRequest</td><td style="color:var(--text-dim);font-size:11px">Session</td></tr>
+          <tr><td class="enum-val" style="color:var(--accent)">2</td><td>ResendRequest</td><td style="color:var(--text-dim);font-size:11px">Session</td></tr>
+          <tr><td class="enum-val" style="color:var(--accent)">3</td><td>Reject</td><td style="color:var(--text-dim);font-size:11px">Session</td></tr>
+          <tr><td class="enum-val" style="color:var(--accent)">4</td><td>SequenceReset</td><td style="color:var(--text-dim);font-size:11px">Session</td></tr>
+          <tr><td class="enum-val" style="color:var(--accent)">5</td><td>Logout</td><td style="color:var(--text-dim);font-size:11px">Session</td></tr>
+          <tr><td class="enum-val" style="color:var(--green)">8</td><td>ExecutionReport</td><td style="color:var(--text-dim);font-size:11px">Order</td></tr>
+          <tr><td class="enum-val" style="color:var(--green)">9</td><td>OrderCancelReject</td><td style="color:var(--text-dim);font-size:11px">Order</td></tr>
+          <tr><td class="enum-val" style="color:var(--accent)">A</td><td>Logon</td><td style="color:var(--text-dim);font-size:11px">Session</td></tr>
+          <tr><td class="enum-val" style="color:var(--green)">D</td><td>NewOrderSingle</td><td style="color:var(--text-dim);font-size:11px">Order</td></tr>
+          <tr><td class="enum-val" style="color:var(--green)">F</td><td>OrderCancelRequest</td><td style="color:var(--text-dim);font-size:11px">Order</td></tr>
+          <tr><td class="enum-val" style="color:var(--green)">G</td><td>OrderCancelReplaceRequest</td><td style="color:var(--text-dim);font-size:11px">Order</td></tr>
+          <tr><td class="enum-val" style="color:var(--green)">H</td><td>OrderStatusRequest</td><td style="color:var(--text-dim);font-size:11px">Order</td></tr>
+          <tr><td class="enum-val" style="color:var(--orange)">J</td><td>AllocationInstruction</td><td style="color:var(--text-dim);font-size:11px">Post-Trade</td></tr>
+          <tr><td class="enum-val" style="color:var(--purple)">V</td><td>MarketDataRequest</td><td style="color:var(--text-dim);font-size:11px">MktData</td></tr>
+          <tr><td class="enum-val" style="color:var(--purple)">W</td><td>MarketDataSnapshotFullRefresh</td><td style="color:var(--text-dim);font-size:11px">MktData</td></tr>
+          <tr><td class="enum-val" style="color:var(--purple)">X</td><td>MarketDataIncrementalRefresh</td><td style="color:var(--text-dim);font-size:11px">MktData</td></tr>
+          <tr><td class="enum-val" style="color:var(--purple)">Y</td><td>MarketDataRequestReject</td><td style="color:var(--text-dim);font-size:11px">MktData</td></tr>
+          <tr><td class="enum-val" style="color:var(--orange)">AD</td><td>TradeCaptureReportRequest</td><td style="color:var(--text-dim);font-size:11px">Post-Trade</td></tr>
+          <tr><td class="enum-val" style="color:var(--orange)">AE</td><td>TradeCaptureReport</td><td style="color:var(--text-dim);font-size:11px">Post-Trade</td></tr>
+          <tr><td class="enum-val" style="color:var(--orange)">AK</td><td>Confirmation</td><td style="color:var(--text-dim);font-size:11px">Post-Trade</td></tr>
+          <tr><td class="enum-val" style="color:var(--purple)">x</td><td>SecurityListRequest</td><td style="color:var(--text-dim);font-size:11px">MktData</td></tr>
+          <tr><td class="enum-val" style="color:var(--purple)">y</td><td>SecurityList</td><td style="color:var(--text-dim);font-size:11px">MktData</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- OrdType 40 -->
+    <div class="enum-card searchable" data-text="ordtype 40 market limit stop stoplimit marketiftouched pegged enumeration order type">
+      <div class="enum-card-header">OrdType <span class="tag-ref">(40)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Name</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val">1</td><td>Market</td></tr>
+          <tr><td class="enum-val">2</td><td>Limit</td></tr>
+          <tr><td class="enum-val">3</td><td>Stop</td></tr>
+          <tr><td class="enum-val">4</td><td>StopLimit</td></tr>
+          <tr><td class="enum-val">K</td><td>MarketIfTouched</td></tr>
+          <tr><td class="enum-val">P</td><td>Pegged</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Side 54 -->
+    <div class="enum-card searchable" data-text="side 54 buy sell buyminus sellplus sellshort sellshortexempt enumeration">
+      <div class="enum-card-header">Side <span class="tag-ref">(54)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Name</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val" style="color:var(--green)">1</td><td>Buy</td></tr>
+          <tr><td class="enum-val" style="color:var(--red)">2</td><td>Sell</td></tr>
+          <tr><td class="enum-val">3</td><td>BuyMinus</td></tr>
+          <tr><td class="enum-val">4</td><td>SellPlus</td></tr>
+          <tr><td class="enum-val">5</td><td>SellShort</td></tr>
+          <tr><td class="enum-val">6</td><td>SellShortExempt</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TimeInForce 59 -->
+    <div class="enum-card searchable" data-text="timeinforce 59 day gtc atopen ioc fok goodforcrossing gtd enumeration tif">
+      <div class="enum-card-header">TimeInForce <span class="tag-ref">(59)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Name</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val">0</td><td>Day</td><td class="tag-desc">Good for day</td></tr>
+          <tr><td class="enum-val">1</td><td>GTC</td><td class="tag-desc">Good Till Cancel</td></tr>
+          <tr><td class="enum-val">2</td><td>AtOpen</td><td class="tag-desc">At the open</td></tr>
+          <tr><td class="enum-val">3</td><td>IOC</td><td class="tag-desc">Immediate or Cancel</td></tr>
+          <tr><td class="enum-val">4</td><td>FOK</td><td class="tag-desc">Fill or Kill</td></tr>
+          <tr><td class="enum-val">5</td><td>GoodForCrossing</td><td class="tag-desc">Good for crossing</td></tr>
+          <tr><td class="enum-val">6</td><td>GTD</td><td class="tag-desc">Good Till Date</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ExecType 150 -->
+    <div class="enum-card searchable" data-text="exectype 150 new partialfill fill doneforday canceled replaced pendingcancel stopped rejected pendingnew pendingreplace trade enumeration execution">
+      <div class="enum-card-header">ExecType <span class="tag-ref">(150)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Name</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val">0</td><td>New</td></tr>
+          <tr><td class="enum-val">1</td><td>PartialFill</td></tr>
+          <tr><td class="enum-val">2</td><td>Fill</td></tr>
+          <tr><td class="enum-val">3</td><td>DoneForDay</td></tr>
+          <tr><td class="enum-val">4</td><td>Canceled</td></tr>
+          <tr><td class="enum-val">5</td><td>Replaced</td></tr>
+          <tr><td class="enum-val">6</td><td>PendingCancel</td></tr>
+          <tr><td class="enum-val">7</td><td>Stopped</td></tr>
+          <tr><td class="enum-val">8</td><td>Rejected</td></tr>
+          <tr><td class="enum-val">A</td><td>PendingNew</td></tr>
+          <tr><td class="enum-val">E</td><td>PendingReplace</td></tr>
+          <tr><td class="enum-val" style="color:var(--green)">F</td><td>Trade (Fill)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- OrdStatus 39 -->
+    <div class="enum-card searchable" data-text="ordstatus 39 new partialfill filled doneforday canceled replaced pendingcancel stopped rejected pendingnew pendingreplace enumeration order status">
+      <div class="enum-card-header">OrdStatus <span class="tag-ref">(39)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Name</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val">0</td><td>New</td></tr>
+          <tr><td class="enum-val">1</td><td>PartiallyFilled</td></tr>
+          <tr><td class="enum-val" style="color:var(--green)">2</td><td>Filled</td></tr>
+          <tr><td class="enum-val">3</td><td>DoneForDay</td></tr>
+          <tr><td class="enum-val" style="color:var(--red)">4</td><td>Canceled</td></tr>
+          <tr><td class="enum-val">5</td><td>Replaced</td></tr>
+          <tr><td class="enum-val">6</td><td>PendingCancel</td></tr>
+          <tr><td class="enum-val">7</td><td>Stopped</td></tr>
+          <tr><td class="enum-val" style="color:var(--red)">8</td><td>Rejected</td></tr>
+          <tr><td class="enum-val">A</td><td>PendingNew</td></tr>
+          <tr><td class="enum-val">E</td><td>PendingReplace</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SecurityType 167 -->
+    <div class="enum-card searchable" data-text="securitytype 167 fx fxspot fxfwd fxswap fxndf cs common stock tbond tnote corp mbs irs cds enumeration security instrument type">
+      <div class="enum-card-header">SecurityType <span class="tag-ref">(167)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val" style="color:var(--teal)">FX</td><td>Generic FX</td></tr>
+          <tr><td class="enum-val" style="color:var(--teal)">FXSPOT</td><td>FX Spot</td></tr>
+          <tr><td class="enum-val" style="color:var(--teal)">FXFWD</td><td>FX Forward (Outright)</td></tr>
+          <tr><td class="enum-val" style="color:var(--teal)">FXSWAP</td><td>FX Swap (Near + Far)</td></tr>
+          <tr><td class="enum-val" style="color:var(--teal)">FXNDF</td><td>FX Non-Deliverable Forward</td></tr>
+          <tr><td class="enum-val">CS</td><td>Common Stock (Equity)</td></tr>
+          <tr><td class="enum-val">TBOND</td><td>US Treasury Bond</td></tr>
+          <tr><td class="enum-val">TNOTE</td><td>US Treasury Note</td></tr>
+          <tr><td class="enum-val">CORP</td><td>Corporate Bond</td></tr>
+          <tr><td class="enum-val">MBS</td><td>Mortgage-Backed Security</td></tr>
+          <tr><td class="enum-val">IRS</td><td>Interest Rate Swap</td></tr>
+          <tr><td class="enum-val">CDS</td><td>Credit Default Swap</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SettlType 63 -->
+    <div class="enum-card searchable" data-text="settltype 63 regular cash nextday future sellersoption t+0 t+1 t+2 enumeration settlement">
+      <div class="enum-card-header">SettlType <span class="tag-ref">(63)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Name</th><th>Convention</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val">0</td><td>Regular</td><td class="tag-desc">T+2 standard</td></tr>
+          <tr><td class="enum-val">1</td><td>Cash</td><td class="tag-desc">T+0 same day</td></tr>
+          <tr><td class="enum-val">2</td><td>NextDay</td><td class="tag-desc">T+1</td></tr>
+          <tr><td class="enum-val">6</td><td>Future</td><td class="tag-desc">Specific future date</td></tr>
+          <tr><td class="enum-val">B</td><td>SellersOption</td><td class="tag-desc">Seller's option</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- HandlInst 21 -->
+    <div class="enum-card searchable" data-text="handlinst 21 autoexec private public manual enumeration handling instructions">
+      <div class="enum-card-header">HandlInst <span class="tag-ref">(21)</span></div>
+      <table class="enum-table">
+        <thead><tr><th>Value</th><th>Name</th></tr></thead>
+        <tbody>
+          <tr><td class="enum-val">1</td><td>AutoExec — Private</td></tr>
+          <tr><td class="enum-val">2</td><td>AutoExec — Public</td></tr>
+          <tr><td class="enum-val">3</td><td>Manual</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /enum-grid -->
+</section>
+
+<!-- ══════════════════  SECTION 7: HEADER & TRAILER  ══════════════════ -->
+<section class="section" id="headertags" data-category="header">
+  <div class="section-header">
+    <h2>Header &amp; Trailer Tags</h2>
+    <span class="category-badge badge-header">Standard Header</span>
+  </div>
+
+  <table class="tags-full-table searchable" data-text="header trailer beginstring bodylength msgtype sendercompid targetcompid msgseqnum sendingtime possdupflag possresend checksum 8 9 35 49 56 34 52 43 97 10 standard header fix">
+    <thead>
+      <tr>
+        <th style="width:60px">Tag</th>
+        <th style="width:180px">Name</th>
+        <th style="width:80px">Required</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="tag-id">8</td>
+        <td class="tag-name-cell">BeginString</td>
+        <td><span class="tag-required">REQUIRED</span></td>
+        <td class="tag-desc">FIX protocol version: FIX.4.0, FIX.4.1, FIX.4.2, FIX.4.3, FIX.4.4, FIXT.1.1 (for FIX 5.0)</td>
+      </tr>
+      <tr>
+        <td class="tag-id">9</td>
+        <td class="tag-name-cell">BodyLength</td>
+        <td><span class="tag-required">REQUIRED</span></td>
+        <td class="tag-desc">Length of message body in bytes (from tag 9 delimiter to tag 10 delimiter exclusive). Must be second field.</td>
+      </tr>
+      <tr>
+        <td class="tag-id">35</td>
+        <td class="tag-name-cell">MsgType</td>
+        <td><span class="tag-required">REQUIRED</span></td>
+        <td class="tag-desc">Message type identifier. Must be third field. Determines which fields are valid for this message.</td>
+      </tr>
+      <tr>
+        <td class="tag-id">49</td>
+        <td class="tag-name-cell">SenderCompID</td>
+        <td><span class="tag-required">REQUIRED</span></td>
+        <td class="tag-desc">Unique identifier for the sending firm. Agreed upon at session configuration.</td>
+      </tr>
+      <tr>
+        <td class="tag-id">56</td>
+        <td class="tag-name-cell">TargetCompID</td>
+        <td><span class="tag-required">REQUIRED</span></td>
+        <td class="tag-desc">Unique identifier for the receiving firm. Must match the counterparty's SenderCompID.</td>
+      </tr>
+      <tr>
+        <td class="tag-id">34</td>
+        <td class="tag-name-cell">MsgSeqNum</td>
+        <td><span class="tag-required">REQUIRED</span></td>
+        <td class="tag-desc">Integer message sequence number. Monotonically increasing. Used for gap detection and resend.</td>
+      </tr>
+      <tr>
+        <td class="tag-id">52</td>
+        <td class="tag-name-cell">SendingTime</td>
+        <td><span class="tag-required">REQUIRED</span></td>
+        <td class="tag-desc">UTC timestamp when message was sent. Format: YYYYMMDD-HH:MM:SS.sss</td>
+      </tr>
+      <tr>
+        <td class="tag-id">43</td>
+        <td class="tag-name-cell">PossDupFlag</td>
+        <td><span class="tag-optional">optional</span></td>
+        <td class="tag-desc">Y = message may be a duplicate of a previously sent message. Used during gap fill / resend.</td>
+      </tr>
+      <tr>
+        <td class="tag-id">97</td>
+        <td class="tag-name-cell">PossResend</td>
+        <td><span class="tag-optional">optional</span></td>
+        <td class="tag-desc">Y = message may contain information already sent in another message (e.g. order already submitted).</td>
+      </tr>
+      <tr>
+        <td class="tag-id">142</td>
+        <td class="tag-name-cell">SenderLocationID</td>
+        <td><span class="tag-optional">optional</span></td>
+        <td class="tag-desc">Location identifier of sender (e.g. trading desk, data center).</td>
+      </tr>
+      <tr>
+        <td class="tag-id">143</td>
+        <td class="tag-name-cell">TargetLocationID</td>
+        <td><span class="tag-optional">optional</span></td>
+        <td class="tag-desc">Location identifier of target.</td>
+      </tr>
+      <tr>
+        <td class="tag-id">50</td>
+        <td class="tag-name-cell">SenderSubID</td>
+        <td><span class="tag-optional">optional</span></td>
+        <td class="tag-desc">Assigned value used to identify specific message originator (e.g. trader ID).</td>
+      </tr>
+      <tr>
+        <td class="tag-id">57</td>
+        <td class="tag-name-cell">TargetSubID</td>
+        <td><span class="tag-optional">optional</span></td>
+        <td class="tag-desc">Assigned value used to identify specific individual or unit within the target firm.</td>
+      </tr>
+      <tr style="background:var(--bg3)">
+        <td class="tag-id">10</td>
+        <td class="tag-name-cell">CheckSum</td>
+        <td><span class="tag-required">REQUIRED</span></td>
+        <td class="tag-desc"><strong>Trailer tag.</strong> 3-digit checksum of all bytes in message body. Must always be the last field.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════  SECTION 8: ITCH 5.0  ══════════════════ -->
+<section class="section" id="itch" data-category="itch">
+  <div class="section-header">
+    <h2>ITCH 5.0 Message Types</h2>
+    <span class="category-badge badge-itch">NASDAQ ITCH 5.0</span>
+  </div>
+
+  <div class="note-box">
+    <strong>Protocol:</strong> NASDAQ ITCH 5.0 is a <strong>binary, one-directional</strong> market data feed (server to client only). Messages are fixed-length binary structs, not tag=value pairs. The first byte of each message is the message type.
+  </div>
+
+  <table class="protocol-table searchable" data-text="itch 5.0 nasdaq binary market data system event stock directory trading action reg sho restriction market participant position add order mpid executed cancel delete replace trade cross broken itch">
+    <thead>
+      <tr>
+        <th style="width:50px">Type</th>
+        <th style="width:220px">Name</th>
+        <th style="width:80px">Length</th>
+        <th>Key Fields / Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--accent)">S</span></td>
+        <td>System Event</td>
+        <td style="color:var(--text-muted)">12 bytes</td>
+        <td class="tag-desc">Event Code: O=Start of Day, C=End of Day, A=Start of Messages, Z=End of Messages</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--green)">R</span></td>
+        <td>Stock Directory</td>
+        <td style="color:var(--text-muted)">39 bytes</td>
+        <td class="tag-desc">Stock symbol, lot size, financial status, round lots only flag, ETF flag</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--green)">H</span></td>
+        <td>Stock Trading Action</td>
+        <td style="color:var(--text-muted)">25 bytes</td>
+        <td class="tag-desc">Trading State: H=Halted, P=Paused, Q=Quotation Only, T=Trading</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--yellow)">Y</span></td>
+        <td>Reg SHO Restriction</td>
+        <td style="color:var(--text-muted)">20 bytes</td>
+        <td class="tag-desc">Reg SHO Action: 0=No restriction, 1=Activated, 2=Continued</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--yellow)">L</span></td>
+        <td>Market Participant Position</td>
+        <td style="color:var(--text-muted)">26 bytes</td>
+        <td class="tag-desc">MPID, Primary Market Maker flag, Market Maker Mode, Market Participant State</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--green)">A</span></td>
+        <td>Add Order — No MPID</td>
+        <td style="color:var(--text-muted)">36 bytes</td>
+        <td class="tag-desc">Order Reference Number, Buy/Sell Indicator, Shares, Stock, Price</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--green)">F</span></td>
+        <td>Add Order — MPID Attribution</td>
+        <td style="color:var(--text-muted)">40 bytes</td>
+        <td class="tag-desc">Same as A + 4-char MPID of market participant</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--orange)">E</span></td>
+        <td>Order Executed</td>
+        <td style="color:var(--text-muted)">31 bytes</td>
+        <td class="tag-desc">Order Reference Number, Executed Shares, Match Number (unique trade identifier)</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--orange)">C</span></td>
+        <td>Order Executed With Price</td>
+        <td style="color:var(--text-muted)">36 bytes</td>
+        <td class="tag-desc">Like E + Printable flag + Execution Price (for away-market executions)</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--red)">X</span></td>
+        <td>Order Cancel</td>
+        <td style="color:var(--text-muted)">23 bytes</td>
+        <td class="tag-desc">Order Reference Number, Canceled Shares (partial cancel reduces displayed qty)</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--red)">D</span></td>
+        <td>Order Delete</td>
+        <td style="color:var(--text-muted)">19 bytes</td>
+        <td class="tag-desc">Order Reference Number — removes order from book entirely</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--purple)">U</span></td>
+        <td>Order Replace</td>
+        <td style="color:var(--text-muted)">35 bytes</td>
+        <td class="tag-desc">Original Order Ref, New Order Ref, Shares, Price — atomic cancel+add</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--teal)">P</span></td>
+        <td>Non-Cross Trade</td>
+        <td style="color:var(--text-muted)">44 bytes</td>
+        <td class="tag-desc">Off-book trade: Order Ref, Buy/Sell, Shares, Stock, Price, Match Number</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--teal)">Q</span></td>
+        <td>Cross Trade</td>
+        <td style="color:var(--text-muted)">40 bytes</td>
+        <td class="tag-desc">Opening/closing cross: Shares, Stock, Cross Price, Match Number, Cross Type</td>
+      </tr>
+      <tr>
+        <td><span class="msg-type-code" style="color:var(--red)">B</span></td>
+        <td>Broken Trade</td>
+        <td style="color:var(--text-muted)">19 bytes</td>
+        <td class="tag-desc">Match Number — busts a previous trade execution</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════  SECTION 9: OUCH  ══════════════════ -->
+<section class="section" id="ouch" data-category="ouch">
+  <div class="section-header">
+    <h2>OUCH Message Types</h2>
+    <span class="category-badge badge-ouch">NASDAQ OUCH 4.x</span>
+  </div>
+
+  <div class="note-box">
+    <strong>Protocol:</strong> NASDAQ OUCH is a <strong>binary order entry protocol</strong> (bidirectional). Client sends orders; server responds with acknowledgments and fills. Built on top of OUCH transport (SoupBinTCP).
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+    <div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px">Client &#8594; Server (Inbound)</div>
+      <table class="protocol-table searchable" data-text="ouch inbound client enter order replace cancel ouch order entry">
+        <thead>
+          <tr><th style="width:50px">Type</th><th>Name</th><th>Key Fields</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--green)">O</span></td>
+            <td>Enter Order</td>
+            <td class="tag-desc">Order Token, Buy/Sell, Shares, Stock, Price, TIF, Firm, Display, Capacity, ISO, Min Qty</td>
+          </tr>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--purple)">U</span></td>
+            <td>Replace Order</td>
+            <td class="tag-desc">Existing Order Token, Replacement Token, Shares, Price, TIF, Display, ISO, Min Qty</td>
+          </tr>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--red)">X</span></td>
+            <td>Cancel Order</td>
+            <td class="tag-desc">Order Token, Shares (0 = cancel all remaining)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px">Server &#8594; Client (Outbound)</div>
+      <table class="protocol-table searchable" data-text="ouch outbound server accepted replaced canceled executed rejected system event ouch order acknowledgment">
+        <thead>
+          <tr><th style="width:50px">Type</th><th>Name</th><th>Key Fields</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--green)">A</span></td>
+            <td>Accepted</td>
+            <td class="tag-desc">Order Token, Buy/Sell, Shares, Stock, Price, TIF, Firm, Order Reference Number, Order State, BBO Weight</td>
+          </tr>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--purple)">U</span></td>
+            <td>Replaced</td>
+            <td class="tag-desc">Replacement Order Token, Buy/Sell, Shares, Stock, Price, TIF, Previous Order Token, Order Reference Number</td>
+          </tr>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--red)">C</span></td>
+            <td>Canceled</td>
+            <td class="tag-desc">Order Token, Decrement Shares, Reason: U=User, I=Immediate, T=TIF, D=Supervisory, E=System Error</td>
+          </tr>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--orange)">E</span></td>
+            <td>Executed</td>
+            <td class="tag-desc">Order Token, Executed Shares, Execution Price, Liquidity Flag, Match Number</td>
+          </tr>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--red)">J</span></td>
+            <td>Rejected</td>
+            <td class="tag-desc">Order Token, Reason code (byte)</td>
+          </tr>
+          <tr>
+            <td><span class="msg-type-code" style="color:var(--accent)">S</span></td>
+            <td>System Event</td>
+            <td class="tag-desc">Timestamp, Event Code: S=Start of Day, E=End of Day</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- ═══════════════════════════  JAVASCRIPT  ═══════════════════════════ -->
+<script>
+(function () {
+  const input   = document.getElementById('searchInput');
+  const count   = document.getElementById('matchCount');
+  const noRes   = document.getElementById('noResults');
+  const items   = Array.from(document.querySelectorAll('.searchable'));
+  const sections = Array.from(document.querySelectorAll('.section'));
+  const sideLinks = Array.from(document.querySelectorAll('.sidebar a'));
+
+  // ── Keyboard shortcut: / to focus search ──
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== input) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+    if (e.key === 'Escape' && document.activeElement === input) {
+      input.value = '';
+      runSearch('');
+      input.blur();
+    }
+  });
+
+  // ── Helper: escape for regex ──
+  function escapeRE(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  // ── Highlight matching text in an element's text nodes ──
+  function highlightText(el, re) {
+    // Only highlight in specific child elements to avoid corrupting HTML
+    const textTargets = el.querySelectorAll('.msg-name, .tag-pill, .enum-val, td, .tag-id, .tag-name-cell, .tag-desc, .msg-type-code');
+    textTargets.forEach(function (node) {
+      // skip if already has marks from a previous run
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null, false);
+      const toReplace = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (re.test(n.textContent)) toReplace.push(n);
+      }
+      toReplace.forEach(function (tn) {
+        const frag = document.createDocumentFragment();
+        const parts = tn.textContent.split(re);
+        const matches = tn.textContent.match(new RegExp(re.source, 'gi')) || [];
+        parts.forEach(function (part, i) {
+          frag.appendChild(document.createTextNode(part));
+          if (i < matches.length) {
+            const mark = document.createElement('mark');
+            mark.textContent = matches[i];
+            frag.appendChild(mark);
+          }
+        });
+        tn.parentNode.replaceChild(frag, tn);
+      });
+    });
+  }
+
+  // ── Remove all highlights ──
+  function clearHighlights() {
+    document.querySelectorAll('mark').forEach(function (m) {
+      const parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    });
+  }
+
+  // ── Main search function ──
+  function runSearch(term) {
+    clearHighlights();
+    const q = term.trim().toLowerCase();
+
+    if (!q) {
+      // Show everything
+      items.forEach(function (el) { el.classList.remove('hidden-by-search'); });
+      sections.forEach(function (s) { s.classList.remove('hidden-by-search'); });
+      noRes.classList.remove('visible');
+      count.textContent = '';
+      return;
+    }
+
+    const re = new RegExp(escapeRE(q), 'gi');
+    let total = 0;
+
+    items.forEach(function (el) {
+      const haystack = (el.dataset.text || '') + ' ' + el.textContent.toLowerCase();
+      if (haystack.includes(q)) {
+        el.classList.remove('hidden-by-search');
+        highlightText(el, re);
+        total++;
+      } else {
+        el.classList.add('hidden-by-search');
+      }
+    });
+
+    // Hide sections where all searchable children are hidden
+    sections.forEach(function (sec) {
+      const children = sec.querySelectorAll('.searchable');
+      if (children.length === 0) return;
+      const allHidden = Array.from(children).every(function (c) {
+        return c.classList.contains('hidden-by-search');
+      });
+      if (allHidden) {
+        sec.classList.add('hidden-by-search');
+      } else {
+        sec.classList.remove('hidden-by-search');
+      }
+    });
+
+    const visibleSections = sections.filter(function (s) { return !s.classList.contains('hidden-by-search'); });
+    noRes.classList.toggle('visible', visibleSections.length === 0);
+    count.textContent = total > 0 ? total + ' match' + (total !== 1 ? 'es' : '') : '';
+  }
+
+  input.addEventListener('input', function () {
+    runSearch(this.value);
+  });
+
+  // ── Active sidebar link on scroll ──
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        sideLinks.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(function (s) { if (s.id) observer.observe(s); });
+
+  // ── Smooth scroll for sidebar links ──
+  sideLinks.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      const href = this.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>

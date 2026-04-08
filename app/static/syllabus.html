@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIX Protocol Training — Course Syllabus</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:          #0f1117;
+    --bg-card:     #1a1f2e;
+    --bg-card-alt: #151922;
+    --bg-hover:    #1e2435;
+    --border:      #2d3748;
+    --text:        #e2e8f0;
+    --text-muted:  #94a3b8;
+    --text-dim:    #64748b;
+    --accent:      #4299e1;
+    --accent-dim:  #2b6cb0;
+    --accent-glow: rgba(66,153,225,0.15);
+    --green:       #48bb78;
+    --green-dim:   rgba(72,187,120,0.12);
+    --gold:        #ecc94b;
+    --gold-dim:    rgba(236,201,75,0.12);
+    --purple:      #9f7aea;
+    --purple-dim:  rgba(159,122,234,0.12);
+    --radius:      8px;
+    --radius-lg:   12px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ─────────────────────────────────────────── */
+  .site-header {
+    background: linear-gradient(160deg, #0d1526 0%, #0f1117 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 24px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 600px 300px at 50% -60px, rgba(66,153,225,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .header-title {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .header-subtitle {
+    font-size: clamp(14px, 2vw, 18px);
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-bottom: 24px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(236,201,75,0.35);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .badge::before {
+    content: '★';
+    font-size: 11px;
+  }
+
+  /* ── Layout ──────────────────────────────────────────── */
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  section {
+    padding: 48px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── Overview ────────────────────────────────────────── */
+  .overview-text {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--text-muted);
+    max-width: 760px;
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+    margin-bottom: 0;
+  }
+
+  /* ── Info Grid ───────────────────────────────────────── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    transition: border-color 0.2s;
+  }
+  .info-card:hover { border-color: var(--accent-dim); }
+
+  .info-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .info-card-title .icon {
+    width: 20px;
+    height: 20px;
+    background: var(--accent-glow);
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .info-card p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .info-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .info-card ul li {
+    color: var(--text-muted);
+    font-size: 14px;
+    padding: 3px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .info-card ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  /* ── Curriculum ──────────────────────────────────────── */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    margin-top: 8px;
+  }
+
+  .module-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .module-card:hover {
+    border-color: var(--accent-dim);
+    transform: translateY(-2px);
+  }
+
+  .module-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .module-number {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(66,153,225,0.3);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  .module-title-wrap { flex: 1; min-width: 0; }
+
+  .module-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+  }
+
+  .module-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .module-body { padding: 16px 22px 18px; }
+
+  .topic-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .topic-list li {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    padding: 4px 0 4px 18px;
+    position: relative;
+    border-radius: 4px;
+  }
+  .topic-list li::before {
+    content: '·';
+    position: absolute;
+    left: 6px;
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  .topic-list li.lab {
+    color: var(--green);
+    font-style: italic;
+    background: var(--green-dim);
+    padding: 5px 10px 5px 28px;
+    border-radius: 5px;
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .topic-list li.lab::before {
+    content: '⚗';
+    left: 8px;
+    color: var(--green);
+    font-size: 12px;
+    font-style: normal;
+  }
+
+  /* ── Certification ───────────────────────────────────── */
+  .cert-box {
+    background: linear-gradient(135deg, #1a1f2e 0%, #131822 100%);
+    border: 1px solid rgba(236,201,75,0.3);
+    border-radius: var(--radius-lg);
+    padding: 40px 36px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cert-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 400px 200px at 0% 50%, rgba(236,201,75,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cert-seal {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    background: var(--gold-dim);
+    border: 2px solid rgba(236,201,75,0.4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+
+  .cert-content { flex: 1; }
+
+  .cert-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .cert-desc {
+    color: var(--text-muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+    max-width: 560px;
+  }
+
+  /* ── Footer ──────────────────────────────────────────── */
+  .site-footer {
+    background: var(--bg-card-alt);
+    border-top: 1px solid var(--border);
+    padding: 24px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  .site-footer span { color: var(--accent); }
+
+  /* ── Responsive ──────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .site-header { padding: 40px 16px 36px; }
+    section { padding: 36px 0; }
+    .cert-box { flex-direction: column; text-align: center; gap: 20px; }
+    .cert-seal { margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="header-eyebrow">Course Syllabus</div>
+  <h1 class="header-title">FIX Protocol Training</h1>
+  <p class="header-subtitle">Electronic Trading Protocols</p>
+  <div class="badge">FIX Certified Associate</div>
+</header>
+
+<!-- ── Main content ──────────────────────────────────── -->
+<main>
+
+  <!-- Overview -->
+  <section>
+    <div class="container">
+      <div class="section-label">Course Overview</div>
+      <p class="overview-text">
+        This training program provides comprehensive coverage of the FIX (Financial Information eXchange)
+        protocol and related electronic trading protocols. Participants will learn to read, construct, and
+        troubleshoot FIX messages across multiple asset classes including FX, equities, and fixed income.
+        The course also covers binary market data protocols (ITCH, OUCH) used by major exchanges.
+      </p>
+    </div>
+  </section>
+
+  <!-- Info Grid -->
+  <section>
+    <div class="container">
+      <div class="section-label">Programme Details</div>
+      <div class="info-grid">
+
+        <div class="info-card">
+          <div class="info-card-title"><span class="icon">👤</span>Who Should Enroll</div>
+          <p>Trading technology developers, support engineers, connectivity analysts, electronic trading
+          operations staff, and business analysts in capital markets.</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title"><span class="icon">📋</span>Prerequisites</div>
+          <p>Basic understanding of financial markets and trading concepts. Programming experience helpful
+          but not required.</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title"><span class="icon">⚡</span>Skills Developed</div>
+          <ul>
+            <li>FIX message construction and parsing</li>
+            <li>Session management and troubleshooting</li>
+            <li>Multi-asset order management (FX, Equities, Fixed Income)</li>
+            <li>Market data protocol analysis (ITCH/OUCH)</li>
+            <li>FIX infrastructure operations</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-title"><span class="icon">🖥</span>Format</div>
+          <p>Self-paced digital learning with interactive labs and message simulators.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Curriculum -->
+  <section>
+    <div class="container">
+      <div class="section-label">Curriculum</div>
+      <div class="section-title">6 Modules · Practical Labs Included</div>
+      <div class="modules-grid">
+
+        <!-- Module 1 -->
+        <div class="module-card">
+          <div class="module-header">
+            <div class="module-number">01</div>
+            <div class="module-title-wrap">
+              <div class="module-label">Module 1</div>
+              <div class="module-title">FIX Protocol Fundamentals</div>
+            </div>
+          </div>
+          <div class="module-body">
+            <ul class="topic-list">
+              <li>History and purpose of FIX</li>
+              <li>FIX message structure (Header, Body, Trailer)</li>
+              <li>SOH delimiter, tag=value encoding</li>
+              <li>BeginString, BodyLength, MsgType, CheckSum</li>
+              <li>SenderCompID, TargetCompID identification</li>
+              <li>FIX versions overview (4.0 through 5.0)</li>
+              <li class="lab">LAB — Parse and construct basic FIX messages</li>
+              <li class="lab">LAB — Calculate CheckSum and BodyLength</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Module 2 -->
+        <div class="module-card">
+          <div class="module-header">
+            <div class="module-number">02</div>
+            <div class="module-title-wrap">
+              <div class="module-label">Module 2</div>
+              <div class="module-title">Session Layer</div>
+            </div>
+          </div>
+          <div class="module-body">
+            <ul class="topic-list">
+              <li>Logon/Logout handshake</li>
+              <li>Heartbeat and TestRequest mechanism</li>
+              <li>Sequence number management</li>
+              <li>Gap detection and ResendRequest</li>
+              <li>GapFill vs SequenceReset-Reset</li>
+              <li>PossDupFlag and PossResend handling</li>
+              <li>Session recovery procedures</li>
+              <li class="lab">LAB — FIX session lifecycle simulation</li>
+              <li class="lab">LAB — Sequence gap recovery</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Module 3 -->
+        <div class="module-card">
+          <div class="module-header">
+            <div class="module-number">03</div>
+            <div class="module-title-wrap">
+              <div class="module-label">Module 3</div>
+              <div class="module-title">Order Management (FIX 4.4)</div>
+            </div>
+          </div>
+          <div class="module-body">
+            <ul class="topic-list">
+              <li>NewOrderSingle message construction</li>
+              <li>Order types: Market, Limit, Stop, StopLimit</li>
+              <li>Side, TimeInForce, HandlInst fields</li>
+              <li>ExecutionReport message parsing</li>
+              <li>ExecType and OrdStatus state machine</li>
+              <li>Order cancel and cancel/replace flow</li>
+              <li>Order lifecycle tracking</li>
+              <li class="lab">LAB — Build and send order messages</li>
+              <li class="lab">LAB — Order lifecycle state tracking</li>
+              <li class="lab">LAB — Cancel and replace workflows</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Module 4 -->
+        <div class="module-card">
+          <div class="module-header">
+            <div class="module-number">04</div>
+            <div class="module-title-wrap">
+              <div class="module-label">Module 4</div>
+              <div class="module-title">Market Data</div>
+            </div>
+          </div>
+          <div class="module-body">
+            <ul class="topic-list">
+              <li>MarketDataRequest subscription</li>
+              <li>Full refresh vs incremental refresh</li>
+              <li>MDEntryType: Bid, Offer, Trade, etc.</li>
+              <li>Market depth and book building</li>
+              <li>SecurityList and instrument reference data</li>
+              <li class="lab">LAB — Subscribe to market data</li>
+              <li class="lab">LAB — Build order book from market data</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Module 5 -->
+        <div class="module-card">
+          <div class="module-header">
+            <div class="module-number">05</div>
+            <div class="module-title-wrap">
+              <div class="module-label">Module 5</div>
+              <div class="module-title">FX, Derivatives &amp; Multi-Asset</div>
+            </div>
+          </div>
+          <div class="module-body">
+            <ul class="topic-list">
+              <li>FX Spot orders (SettlType, SettlDate, Currency)</li>
+              <li>FX Forward and NDF</li>
+              <li>FX Swap (two-leg structures)</li>
+              <li>Interest Rate Swaps via FIX</li>
+              <li>Equity DMA and algorithmic orders</li>
+              <li>Fixed Income (Bonds, T-Notes)</li>
+              <li>Cross-asset trade capture and allocation</li>
+              <li>Regulatory fields (MiFID II, LEI)</li>
+              <li class="lab">LAB — FX spot and forward order construction</li>
+              <li class="lab">LAB — FX swap message building</li>
+              <li class="lab">LAB — Multi-asset order routing</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Module 6 -->
+        <div class="module-card">
+          <div class="module-header">
+            <div class="module-number">06</div>
+            <div class="module-title-wrap">
+              <div class="module-label">Module 6</div>
+              <div class="module-title">Binary Protocols &amp; Infrastructure</div>
+            </div>
+          </div>
+          <div class="module-body">
+            <ul class="topic-list">
+              <li>ITCH protocol overview and message types</li>
+              <li>ITCH market data parsing (binary format)</li>
+              <li>OUCH order entry protocol</li>
+              <li>ITCH vs FIX performance comparison</li>
+              <li>FAST protocol (FIX Adapted for STreaming)</li>
+              <li>SBE (Simple Binary Encoding)</li>
+              <li>FIX engine architecture</li>
+              <li>Connection management (Initiator/Acceptor)</li>
+              <li>Performance and latency optimization</li>
+              <li>Disaster recovery and failover</li>
+              <li class="lab">LAB — Parse ITCH binary messages</li>
+              <li class="lab">LAB — OUCH order entry simulation</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Certification -->
+  <section>
+    <div class="container">
+      <div class="section-label">Certification</div>
+      <div class="cert-box">
+        <div class="cert-seal">★</div>
+        <div class="cert-content">
+          <div class="cert-title">FIX Protocol Certified Associate</div>
+          <p class="cert-desc">
+            Practical assessment covering FIX message construction, session management, and multi-asset
+            trading workflows.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────── -->
+<footer class="site-footer">
+  <span>FIX Protocol Training Program</span>
+</footer>
+
+</body>
+</html>

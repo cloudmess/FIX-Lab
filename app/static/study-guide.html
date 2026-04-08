@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIX Protocol Study Guide</title>
+<style>
+  /* ===== CSS Variables ===== */
+  :root {
+    --bg-primary: #0f1117;
+    --bg-secondary: #1a1d27;
+    --bg-card: #1e2130;
+    --bg-code: #12151f;
+    --bg-table-header: #1a2035;
+    --bg-table-alt: #181b28;
+    --border: #2d3248;
+    --border-accent: #3a4060;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #4299e1;
+    --accent-hover: #63b3ed;
+    --accent-dim: rgba(66, 153, 225, 0.15);
+    --accent-dim2: rgba(66, 153, 225, 0.08);
+    --green: #48bb78;
+    --green-dim: rgba(72, 187, 120, 0.15);
+    --yellow: #ecc94b;
+    --yellow-dim: rgba(236, 201, 75, 0.15);
+    --red: #fc8181;
+    --red-dim: rgba(252, 129, 129, 0.15);
+    --purple: #9f7aea;
+    --purple-dim: rgba(159, 122, 234, 0.15);
+    --orange: #ed8936;
+    --orange-dim: rgba(237, 137, 54, 0.15);
+    --radius: 8px;
+    --radius-sm: 4px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.4);
+    --shadow-lg: 0 4px 20px rgba(0,0,0,0.5);
+    --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', 'Monaco', monospace;
+  }
+
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ===== Layout ===== */
+  .page-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ===== Header ===== */
+  .site-header {
+    background: linear-gradient(135deg, #0d1220 0%, #141829 50%, #0f1420 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .site-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 200px;
+    background: radial-gradient(ellipse, rgba(66,153,225,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .site-header h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .site-header h1 span { color: var(--accent); }
+
+  .site-header .subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .badge-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border: 1px solid;
+  }
+
+  .badge-blue  { background: var(--accent-dim);  border-color: rgba(66,153,225,0.3);  color: var(--accent); }
+  .badge-green { background: var(--green-dim);   border-color: rgba(72,187,120,0.3);  color: var(--green); }
+  .badge-yellow{ background: var(--yellow-dim);  border-color: rgba(236,201,75,0.3);  color: var(--yellow); }
+  .badge-purple{ background: var(--purple-dim);  border-color: rgba(159,122,234,0.3); color: var(--purple); }
+
+  /* ===== Search Bar ===== */
+  .search-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,17,23,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .search-bar .search-icon {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    font-size: 1.1rem;
+  }
+
+  #search-input {
+    flex: 1;
+    max-width: 480px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #search-input:focus { border-color: var(--accent); }
+  #search-input::placeholder { color: var(--text-muted); }
+
+  #search-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .search-bar .btn-expand-all {
+    margin-left: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .search-bar .btn-expand-all:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ===== Module Nav ===== */
+  .module-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 20px 0 8px;
+  }
+
+  .module-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .module-nav a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-dim2);
+  }
+
+  .module-nav .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px; height: 18px;
+    background: var(--accent-dim);
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ===== Module Sections ===== */
+  .module {
+    margin-top: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+
+  .module:hover { box-shadow: var(--shadow-lg); }
+
+  .module-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 24px;
+    background: var(--bg-secondary);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .module-header:hover { background: #1d2135; }
+
+  .module-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 34px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(66,153,225,0.3);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .module-title {
+    flex: 1;
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+  }
+
+  .module-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+
+  .module-toggle {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .module.collapsed .module-toggle { transform: rotate(-90deg); }
+
+  .module-body {
+    padding: 28px 28px;
+    background: var(--bg-card);
+    display: block;
+  }
+
+  .module.collapsed .module-body { display: none; }
+
+  /* ===== Topics within modules ===== */
+  .topic {
+    margin-bottom: 36px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topic:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .topic h3 {
+    font-size: 1.0rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topic h3::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .topic h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--yellow);
+    margin: 18px 0 8px;
+  }
+
+  .topic p {
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    font-size: 0.93rem;
+    line-height: 1.75;
+  }
+
+  .topic p:last-child { margin-bottom: 0; }
+
+  .topic ul, .topic ol {
+    margin: 8px 0 12px 1.2em;
+    color: var(--text-secondary);
+    font-size: 0.93rem;
+  }
+
+  .topic li { margin-bottom: 4px; line-height: 1.6; }
+
+  /* ===== Code Blocks ===== */
+  .code-block {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    margin: 14px 0;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-block pre {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #c8d3e0;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .code-label {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding: 2px 8px;
+    background: var(--accent-dim);
+    border-radius: var(--radius-sm);
+  }
+
+  .fix-tag    { color: #63b3ed; font-weight: 600; }
+  .fix-value  { color: #68d391; }
+  .fix-sep    { color: #718096; }
+  .fix-comment{ color: #718096; font-style: italic; }
+
+  /* ===== Tables ===== */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+  }
+
+  thead th {
+    background: var(--bg-table-header);
+    color: var(--accent);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:nth-child(even) { background: var(--bg-table-alt); }
+  tbody tr:hover { background: rgba(66,153,225,0.05); }
+
+  tbody td {
+    padding: 9px 14px;
+    color: var(--text-secondary);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  .tag-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  .tag-name {
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+  }
+
+  .val-code {
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* ===== Callout Boxes ===== */
+  .callout {
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    border-left: 3px solid;
+  }
+
+  .callout-blue   { background: var(--accent-dim2); border-color: var(--accent);  color: #90c7f0; }
+  .callout-green  { background: var(--green-dim);   border-color: var(--green);   color: #9ae6b4; }
+  .callout-yellow { background: var(--yellow-dim);  border-color: var(--yellow);  color: #f6e05e; }
+  .callout-purple { background: var(--purple-dim);  border-color: var(--purple);  color: #c4b5fd; }
+
+  .callout strong { font-weight: 700; }
+
+  /* ===== Exam / Cert Box ===== */
+  .cert-box {
+    margin: 32px 0 0;
+    background: linear-gradient(135deg, #0d1a2e 0%, #0f1d35 100%);
+    border: 1px solid rgba(66,153,225,0.35);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(66,153,225,0.1);
+  }
+
+  .cert-box .cert-icon { font-size: 2.2rem; margin-bottom: 10px; }
+
+  .cert-box h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .cert-box p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    max-width: 680px;
+    margin: 0 auto 16px;
+    line-height: 1.7;
+  }
+
+  .cert-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  .cert-topic {
+    padding: 4px 12px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(66,153,225,0.25);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ===== Footer ===== */
+  .site-footer {
+    text-align: center;
+    padding: 28px;
+    margin-top: 60px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.3px;
+  }
+
+  /* ===== Search highlight ===== */
+  mark {
+    background: rgba(236,201,75,0.3);
+    color: var(--yellow);
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+
+  /* ===== Hidden by search ===== */
+  .search-hidden { display: none !important; }
+
+  /* ===== Print styles ===== */
+  @media print {
+    body { background: #fff; color: #111; font-size: 11pt; }
+    .site-header { background: none; border-bottom: 2px solid #000; padding: 16px 0; }
+    .site-header h1 { color: #000; font-size: 1.6rem; }
+    .site-header h1 span, .site-header .subtitle { color: #333; }
+    .badge-row, .search-bar, .module-nav, .cert-box .cert-icon { display: none; }
+    .search-bar { display: none; }
+    .module { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    .module-header { background: #f0f0f0; border-bottom: 1px solid #ccc; }
+    .module-num { background: #e0e0e0; border: 1px solid #aaa; color: #000; }
+    .module-title { color: #000; }
+    .module.collapsed .module-body { display: block !important; }
+    .module-toggle { display: none; }
+    .module-body { background: #fff; }
+    .topic p, .topic li { color: #222; }
+    .topic h3 { color: #004080; }
+    .topic h4 { color: #333; }
+    .code-block { background: #f5f5f5; border: 1px solid #ccc; }
+    .code-block pre { color: #111; }
+    .fix-tag { color: #004080; }
+    .fix-value { color: #006600; }
+    .fix-comment { color: #666; }
+    table { font-size: 9pt; }
+    thead th { background: #ddd; color: #000; }
+    tbody tr:nth-child(even) { background: #f5f5f5; }
+    tbody td { color: #222; }
+    .tag-num { color: #004080; }
+    .tag-name { color: #000; }
+    .val-code { color: #006600; }
+    .callout { background: #f9f9f9; border-left: 3px solid #004080; color: #333; }
+    .cert-box { background: #f0f7ff; border: 1px solid #004080; }
+    .cert-box h3 { color: #004080; }
+    .cert-box p { color: #333; }
+    .cert-topic { background: #e0ecf8; border-color: #004080; color: #004080; }
+    .site-footer { border-top: 1px solid #ccc; color: #555; }
+    a { color: #004080; text-decoration: none; }
+  }
+
+  @media (max-width: 640px) {
+    .site-header h1 { font-size: 1.7rem; }
+    .module-body { padding: 20px 16px; }
+    .page-wrapper { padding: 0 12px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header class="site-header">
+  <h1><span>FIX</span> Protocol Study Guide</h1>
+  <p class="subtitle">Electronic Trading Protocols &mdash; FIX, ITCH, OUCH &amp; Market Data Infrastructure</p>
+  <div class="badge-row">
+    <span class="badge badge-blue">FIX 4.2 / 4.4</span>
+    <span class="badge badge-blue">FIX 5.0 / FIXT 1.1</span>
+    <span class="badge badge-green">FX &amp; Derivatives</span>
+    <span class="badge badge-yellow">ITCH / OUCH</span>
+    <span class="badge badge-purple">6 Modules</span>
+  </div>
+</header>
+
+<!-- ===== Search Bar ===== -->
+<div class="search-bar">
+  <span class="search-icon">&#128269;</span>
+  <input type="text" id="search-input" placeholder="Search topics, tags, message types..." autocomplete="off" />
+  <span id="search-count"></span>
+  <button class="btn-expand-all" id="btn-expand-all" onclick="toggleAllModules()">Expand All</button>
+</div>
+
+<!-- ===== Main Content ===== -->
+<div class="page-wrapper">
+
+  <!-- Module Nav -->
+  <nav class="module-nav" aria-label="Module navigation">
+    <a href="#module-1"><span class="num">1</span> FIX Fundamentals</a>
+    <a href="#module-2"><span class="num">2</span> Application Messages</a>
+    <a href="#module-3"><span class="num">3</span> FX &amp; Derivatives</a>
+    <a href="#module-4"><span class="num">4</span> FIX 5.0 / FIXT 1.1</a>
+    <a href="#module-5"><span class="num">5</span> ITCH &amp; OUCH</a>
+    <a href="#module-6"><span class="num">6</span> Infrastructure &amp; Ops</a>
+  </nav>
+
+  <!-- =========================================================
+       MODULE 1: FIX FUNDAMENTALS
+  ========================================================== -->
+  <section class="module" id="module-1">
+    <div class="module-header" onclick="toggleModule(this)">
+      <div class="module-num">1</div>
+      <div>
+        <div class="module-title">FIX Protocol Fundamentals</div>
+        <div class="module-subtitle">History, architecture, message structure, session layer, sequence numbers</div>
+      </div>
+      <span class="module-toggle">&#9660;</span>
+    </div>
+    <div class="module-body">
+
+      <!-- What is FIX -->
+      <div class="topic">
+        <h3>What is FIX?</h3>
+        <p>FIX (Financial Information eXchange) is an open electronic communications protocol designed specifically for the real-time exchange of information related to the securities transactions and markets. Originally created in 1992 as a bilateral communication channel between Fidelity Investments and Salomon Brothers, FIX has grown into the dominant messaging standard for pre-trade, trade, and post-trade communication across global financial markets.</p>
+        <p>FIX Protocol Ltd (FPL) is the non-profit organization that owns and maintains the FIX standard. The protocol is designed to be transport-independent (though most implementations use TCP/IP), vendor-neutral, and extensible. Its text-based, tag=value encoding makes it human-readable, traceable, and relatively straightforward to implement — attributes that drove its widespread adoption across equities, FX, fixed income, and derivatives markets.</p>
+        <p>FIX covers three main workflows: <strong>pre-trade</strong> (IOIs, quotes, market data), <strong>trade</strong> (order entry, execution reports, cancel/replace), and <strong>post-trade</strong> (allocation, confirmation, settlement instructions). While newer binary protocols (ITCH, SBE, FAST) have taken over the highest-throughput market data use cases, FIX remains the standard for order management across virtually every global exchange and trading venue.</p>
+      </div>
+
+      <!-- FIX Architecture -->
+      <div class="topic">
+        <h3>FIX Architecture</h3>
+        <p>FIX is structured around <strong>point-to-point connections</strong> — each counterparty pair maintains a dedicated FIX session. There is no pub/sub or broadcast model at the session level. A FIX session is a persistent TCP connection between two parties, each identified by a SenderCompID and TargetCompID pair. The same pair of counterparties may have multiple sessions (e.g., separate sessions for equities and FX).</p>
+        <p>The protocol is logically divided into two layers. The <strong>Session Layer</strong> handles connection establishment (Logon/Logout), message sequencing, heartbeats, gap detection, and message recovery — it is version-independent and consistent across FIX 4.x versions. The <strong>Application Layer</strong> carries business messages (orders, execution reports, market data) whose format is version-specific. This separation was formalized in FIX 5.0 but was conceptually present from earlier versions.</p>
+        <p>A <strong>FIX Engine</strong> is software that implements the FIX protocol — managing sessions, message queuing, persistence (message store), logging, and recovery. Commercial FIX engines (e.g., QuickFIX, Onyx, Cameron FIX, TS-FIX) abstract the session management so application developers can focus on business logic. The FIX engine sits between the application layer and the TCP/IP transport.</p>
+        <div class="callout callout-blue">
+          <strong>Key design principle:</strong> FIX uses a request-acknowledge model for order management. Orders sent via NewOrderSingle receive acknowledgment via ExecutionReport. There is no silent discard — every order should result in an ExecutionReport or BusinessMessageReject.
+        </div>
+      </div>
+
+      <!-- Message Structure -->
+      <div class="topic">
+        <h3>FIX Message Structure</h3>
+        <p>Every FIX message is a sequence of <strong>tag=value</strong> pairs separated by the SOH (Start of Header) delimiter, ASCII character 0x01. The format is: <code>tag=value&lt;SOH&gt;tag=value&lt;SOH&gt;...</code>. Tags are integers; values are ASCII strings. This makes FIX messages text-based and human-readable (when SOH is replaced with a printable delimiter like '|' for display purposes).</p>
+        <p>A FIX message has three structural components:</p>
+        <ul>
+          <li><strong>Header:</strong> Standard fields that appear at the beginning of every message. Must include BeginString (8), BodyLength (9), and MsgType (35), along with SenderCompID (49), TargetCompID (56), MsgSeqNum (34), and SendingTime (52).</li>
+          <li><strong>Body:</strong> Application-specific fields, varying by message type. Order fields, execution details, market data, etc.</li>
+          <li><strong>Trailer:</strong> Must contain CheckSum (10) as the last field. May also contain SignatureLength (93) and Signature (89).</li>
+        </ul>
+        <p>The <strong>BodyLength (tag 9)</strong> is the byte count of everything after the BodyLength field and before (but not including) the Checksum field, using SOH as separator. The <strong>CheckSum (tag 10)</strong> is the sum of all byte values in the message modulo 256, formatted as a 3-digit string (e.g., "085"). These two fields serve as integrity checks.</p>
+
+        <div class="code-label">Example FIX Message (SOH shown as |)</div>
+        <div class="code-block"><pre><span class="fix-tag">8</span>=<span class="fix-value">FIX.4.4</span><span class="fix-sep">|</span><span class="fix-tag">9</span>=<span class="fix-value">148</span><span class="fix-sep">|</span><span class="fix-tag">35</span>=<span class="fix-value">D</span><span class="fix-sep">|</span><span class="fix-tag">49</span>=<span class="fix-value">BUYSIDE1</span><span class="fix-sep">|</span><span class="fix-tag">56</span>=<span class="fix-value">SELLSIDE1</span><span class="fix-sep">|</span><span class="fix-tag">34</span>=<span class="fix-value">3</span><span class="fix-sep">|</span><span class="fix-tag">52</span>=<span class="fix-value">20240115-09:30:00.000</span><span class="fix-sep">|</span>
+<span class="fix-tag">11</span>=<span class="fix-value">ORD-001</span><span class="fix-sep">|</span><span class="fix-tag">55</span>=<span class="fix-value">AAPL</span><span class="fix-sep">|</span><span class="fix-tag">54</span>=<span class="fix-value">1</span><span class="fix-sep">|</span><span class="fix-tag">38</span>=<span class="fix-value">100</span><span class="fix-sep">|</span><span class="fix-tag">40</span>=<span class="fix-value">2</span><span class="fix-sep">|</span><span class="fix-tag">44</span>=<span class="fix-value">182.50</span><span class="fix-sep">|</span><span class="fix-tag">59</span>=<span class="fix-value">0</span><span class="fix-sep">|</span>
+<span class="fix-tag">10</span>=<span class="fix-value">085</span><span class="fix-sep">|</span>
+
+<span class="fix-comment">-- Header fields --
+Tag 8 = BeginString: FIX version
+Tag 9 = BodyLength: byte count of body
+Tag 35 = MsgType: D = NewOrderSingle
+Tag 49 = SenderCompID: sending firm
+Tag 56 = TargetCompID: receiving firm
+Tag 34 = MsgSeqNum: message sequence number
+Tag 52 = SendingTime: UTC timestamp
+
+-- Body fields --
+Tag 11 = ClOrdID: client order identifier
+Tag 55 = Symbol: ticker
+Tag 54 = Side: 1=Buy
+Tag 38 = OrderQty: 100 shares
+Tag 40 = OrdType: 2=Limit
+Tag 44 = Price: 182.50
+Tag 59 = TimeInForce: 0=Day
+
+-- Trailer --
+Tag 10 = CheckSum: 3-digit modulo-256</span></pre></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tag</th><th>Field Name</th><th>Section</th><th>Description</th><th>Required</th></tr></thead>
+            <tbody>
+              <tr><td class="tag-num">8</td><td class="tag-name">BeginString</td><td>Header</td><td>FIX version: FIX.4.2, FIX.4.4, FIXT.1.1</td><td>Always</td></tr>
+              <tr><td class="tag-num">9</td><td class="tag-name">BodyLength</td><td>Header</td><td>Byte count from MsgType (35) to CheckSum (10) exclusive</td><td>Always</td></tr>
+              <tr><td class="tag-num">35</td><td class="tag-name">MsgType</td><td>Header</td><td>Identifies message type (D=NewOrderSingle, 8=ExecReport, etc.)</td><td>Always</td></tr>
+              <tr><td class="tag-num">49</td><td class="tag-name">SenderCompID</td><td>Header</td><td>ID of the sending party</td><td>Always</td></tr>
+              <tr><td class="tag-num">56</td><td class="tag-name">TargetCompID</td><td>Header</td><td>ID of the intended recipient</td><td>Always</td></tr>
+              <tr><td class="tag-num">34</td><td class="tag-name">MsgSeqNum</td><td>Header</td><td>Integer message sequence number, incremented per session</td><td>Always</td></tr>
+              <tr><td class="tag-num">52</td><td class="tag-name">SendingTime</td><td>Header</td><td>UTC timestamp when message was transmitted (YYYYMMDD-HH:MM:SS.mmm)</td><td>Always</td></tr>
+              <tr><td class="tag-num">43</td><td class="tag-name">PossDupFlag</td><td>Header</td><td>Y = message may be a duplicate of a previously sent message</td><td>Conditional</td></tr>
+              <tr><td class="tag-num">97</td><td class="tag-name">PossResend</td><td>Header</td><td>Y = message is being resent (different from PossDupFlag)</td><td>Conditional</td></tr>
+              <tr><td class="tag-num">10</td><td class="tag-name">CheckSum</td><td>Trailer</td><td>Sum of all byte values mod 256, zero-padded to 3 digits</td><td>Always</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Session Layer -->
+      <div class="topic">
+        <h3>FIX Session Layer</h3>
+        <p>The FIX session layer governs connection lifecycle, message integrity, and recovery. Unlike application messages that vary by FIX version, session messages are largely consistent across FIX 4.x versions. Each session is uniquely identified by the combination of BeginString + SenderCompID + TargetCompID.</p>
+
+        <h4>Session Message Types</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>MsgType</th><th>Name</th><th>Direction</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">A</td><td>Logon</td><td>Both</td><td>Establishes a FIX session. Initiator sends first; acceptor responds with Logon. Contains HeartBtInt (108) to agree on heartbeat interval.</td></tr>
+              <tr><td class="val-code">5</td><td>Logout</td><td>Both</td><td>Gracefully terminates the FIX session. May contain a text reason. Counterparty responds with Logout, then TCP is closed.</td></tr>
+              <tr><td class="val-code">0</td><td>Heartbeat</td><td>Both</td><td>Sent when no other message sent within HeartBtInt seconds. Confirms session is alive. If triggered by a TestRequest, echoes TestReqID (112).</td></tr>
+              <tr><td class="val-code">1</td><td>TestRequest</td><td>Both</td><td>Sent to request a Heartbeat from the counterparty. Counterparty must respond with Heartbeat containing the same TestReqID.</td></tr>
+              <tr><td class="val-code">2</td><td>ResendRequest</td><td>Both</td><td>Requests retransmission of messages with sequence numbers in a given range (BeginSeqNo 7 to EndSeqNo 16).</td></tr>
+              <tr><td class="val-code">4</td><td>SequenceReset</td><td>Both</td><td>Resets sequence numbers. GapFillFlag (123)=Y means skipping some messages (filling a gap); GapFillFlag=N means a hard reset (NewSeqNo 36).</td></tr>
+              <tr><td class="val-code">3</td><td>Reject</td><td>Both</td><td>Rejects a message at the session level (invalid tag, value, message structure). Contains RefSeqNum (45), RefTagID (371), SessionRejectReason (373).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Logon Handshake Process</h4>
+        <p>The initiator sends a Logon (35=A) with HeartBtInt (108) and optionally ResetSeqNumFlag (141)=Y if it wants to reset sequence numbers at the start of the session. The acceptor responds with its own Logon (35=A). If the acceptor disagrees with the sequence number, it may send a ResendRequest. Only after both sides have exchanged Logons is the session considered established and application messages may flow.</p>
+
+        <div class="code-label">Logon Message Example</div>
+        <div class="code-block"><pre><span class="fix-tag">8</span>=<span class="fix-value">FIX.4.4</span><span class="fix-sep">|</span><span class="fix-tag">9</span>=<span class="fix-value">73</span><span class="fix-sep">|</span><span class="fix-tag">35</span>=<span class="fix-value">A</span><span class="fix-sep">|</span><span class="fix-tag">49</span>=<span class="fix-value">BUYSIDE1</span><span class="fix-sep">|</span><span class="fix-tag">56</span>=<span class="fix-value">SELLSIDE1</span><span class="fix-sep">|</span>
+<span class="fix-tag">34</span>=<span class="fix-value">1</span><span class="fix-sep">|</span><span class="fix-tag">52</span>=<span class="fix-value">20240115-08:00:00.000</span><span class="fix-sep">|</span><span class="fix-tag">98</span>=<span class="fix-value">0</span><span class="fix-sep">|</span><span class="fix-tag">108</span>=<span class="fix-value">30</span><span class="fix-sep">|</span><span class="fix-tag">141</span>=<span class="fix-value">Y</span><span class="fix-sep">|</span><span class="fix-tag">10</span>=<span class="fix-value">121</span><span class="fix-sep">|</span>
+
+<span class="fix-comment">Tag 98  = EncryptMethod: 0=None (most common)
+Tag 108 = HeartBtInt: 30 seconds
+Tag 141 = ResetSeqNumFlag: Y = reset sequence numbers to 1</span></pre></div>
+      </div>
+
+      <!-- Sequence Numbers -->
+      <div class="topic">
+        <h3>Sequence Numbers &amp; Gap Detection</h3>
+        <p>Every FIX message carries a MsgSeqNum (34) that increments by exactly 1 for every message sent, starting at 1 at the beginning of each session (or after a reset). Sequence numbers are the foundation of FIX reliability — they allow both parties to detect gaps (missed messages) and request retransmission via ResendRequest.</p>
+        <p>When a receiver detects that an incoming MsgSeqNum is <strong>higher than expected</strong>, it assumes a gap and sends a ResendRequest for the missing range. The sender must then retransmit those messages, marking them with PossDupFlag (43)=Y and OrigSendingTime (122) set to the original transmission time. For messages that don't need retransmission (e.g., stale heartbeats), the sender sends a SequenceReset-GapFill (35=4, GapFillFlag=Y) to skip those sequence numbers.</p>
+        <p>If the incoming MsgSeqNum is <strong>lower than expected</strong>, it typically indicates a session issue (the sender has reset its sequence counter without the receiver knowing). The receiver should Logout with an explanatory text and reconnect. A hard SequenceReset (GapFillFlag=N, or omitted) forces the sequence number to a specific value — this is a drastic measure typically only done at Logon or session recovery.</p>
+        <p><strong>Session persistence:</strong> FIX engines must persist the sequence number state to disk so it survives restarts. On reconnection, the stored sequence numbers are used. Only if both sides explicitly agree (via ResetSeqNumFlag=Y in Logon) should sequence numbers be reset to 1.</p>
+      </div>
+
+      <!-- FIX Versions -->
+      <div class="topic">
+        <h3>FIX Versions Overview</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Version</th><th>Year</th><th>Key Additions / Notes</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">FIX 4.0</td><td>1992</td><td>Original Fidelity/Salomon specification. Equities focused. Limited order types.</td></tr>
+              <tr><td class="val-code">FIX 4.1</td><td>1995</td><td>Added AllocationInstruction for post-trade. Minor enhancements.</td></tr>
+              <tr><td class="val-code">FIX 4.2</td><td>1998</td><td>Most widely deployed version historically. Added market data messages (35=V/W/X), broader instrument support. Still in use at many venues.</td></tr>
+              <tr><td class="val-code">FIX 4.3</td><td>2001</td><td>Added cross orders, multileg instruments, improved FX support. Less widely adopted than 4.2 or 4.4.</td></tr>
+              <tr><td class="val-code">FIX 4.4</td><td>2003</td><td>Major expansion: derivatives, bonds, FX, improved party identification (Parties component block). The current dominant version for OTC and exchange connectivity.</td></tr>
+              <tr><td class="val-code">FIX 5.0</td><td>2006</td><td>Separation of session and application layers via FIXT 1.1. Transport independence. New message types. Not universally adopted.</td></tr>
+              <tr><td class="val-code">FIX 5.0 SP2</td><td>2009+</td><td>Service Pack 2: additional instrument types, MiFID fields, enhanced party roles. Ongoing via FIX Orchestra extensions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-yellow">
+          <strong>Exam note:</strong> FIX 4.2 is often considered the "lingua franca" of equities execution. FIX 4.4 is standard for FX, derivatives, and fixed income. FIX 5.0 + FIXT 1.1 is used where transport flexibility is needed. Know the key differences.
+        </div>
+      </div>
+
+    </div><!-- /module-body -->
+  </section>
+
+  <!-- =========================================================
+       MODULE 2: APPLICATION MESSAGES
+  ========================================================== -->
+  <section class="module" id="module-2">
+    <div class="module-header" onclick="toggleModule(this)">
+      <div class="module-num">2</div>
+      <div>
+        <div class="module-title">FIX 4.4 Application Messages</div>
+        <div class="module-subtitle">Order management, execution reports, order types, market data messages</div>
+      </div>
+      <span class="module-toggle">&#9660;</span>
+    </div>
+    <div class="module-body">
+
+      <!-- Order Management -->
+      <div class="topic">
+        <h3>Order Management Message Types</h3>
+        <p>The order management workflow in FIX is built around a set of request-response message pairs. All orders are tracked by two identifiers: the <strong>ClOrdID (11)</strong>, which is the client-assigned order identifier (must be unique per session), and the <strong>OrderID (37)</strong>, which is the exchange/broker-assigned identifier returned in the ExecutionReport. When replacing or canceling an order, the <strong>OrigClOrdID (41)</strong> references the previous ClOrdID.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>MsgType</th><th>Name</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">D</td><td>NewOrderSingle</td><td>Submit a new single-instrument order. Most common message in FIX. Contains Symbol (55), Side (54), OrdType (40), OrderQty (38), Price (44 for limit), TimeInForce (59).</td></tr>
+              <tr><td class="val-code">8</td><td>ExecutionReport</td><td>Response to any order event: new acknowledgment, partial fill, fill, cancel confirmation, rejection. The workhorse of FIX order management. Contains ExecType (150) and OrdStatus (39).</td></tr>
+              <tr><td class="val-code">F</td><td>OrderCancelRequest</td><td>Request to cancel an existing live order. References the original order via OrigClOrdID (41). The new ClOrdID (11) must be unique.</td></tr>
+              <tr><td class="val-code">9</td><td>OrderCancelReject</td><td>Returned when a cancel or cancel-replace request is rejected (e.g., order already filled, unknown order). Contains CxlRejReason (102).</td></tr>
+              <tr><td class="val-code">G</td><td>OrderCancelReplaceRequest</td><td>Amend an existing order (price, quantity, TIF). Also called an "order modification." Must include OrigClOrdID, new ClOrdID, and all order fields.</td></tr>
+              <tr><td class="val-code">H</td><td>OrderStatusRequest</td><td>Request the current status of an order. Broker responds with an ExecutionReport reflecting current state.</td></tr>
+              <tr><td class="val-code">AB</td><td>NewOrderMultileg</td><td>Submit a multi-leg order (spread, combo). Used for options strategies, swaps with multiple legs.</td></tr>
+              <tr><td class="val-code">AC</td><td>MultilegOrderCancelReplace</td><td>Cancel-replace a multi-leg order.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Order Types -->
+      <div class="topic">
+        <h3>Order Types, Sides, and Time in Force</h3>
+
+        <h4>OrdType (Tag 40)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>Order Type</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">1</td><td>Market</td><td>Execute immediately at best available price. No price specified.</td></tr>
+              <tr><td class="val-code">2</td><td>Limit</td><td>Execute at the specified Price (44) or better. Price field required.</td></tr>
+              <tr><td class="val-code">3</td><td>Stop</td><td>Becomes a Market order when StopPx (99) is touched.</td></tr>
+              <tr><td class="val-code">4</td><td>Stop Limit</td><td>Becomes a Limit order when StopPx is touched. Both StopPx and Price required.</td></tr>
+              <tr><td class="val-code">J</td><td>Market if Touched</td><td>Becomes a Market order when market reaches StopPx, but on the opposite side to a Stop.</td></tr>
+              <tr><td class="val-code">K</td><td>Market with Leftover as Limit</td><td>Executes marketable portion, remainder as limit at last execution price.</td></tr>
+              <tr><td class="val-code">P</td><td>Pegged</td><td>Price pegged to a reference (NBBO, mid, primary). PegOffsetValue (211) specifies the offset.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Side (Tag 54)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>Side</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">1</td><td>Buy</td><td>Standard buy order.</td></tr>
+              <tr><td class="val-code">2</td><td>Sell</td><td>Standard sell of a long position.</td></tr>
+              <tr><td class="val-code">5</td><td>Sell Short</td><td>Short sale. Short selling regulations may apply (e.g., SEC Rule 201 uptick rule).</td></tr>
+              <tr><td class="val-code">6</td><td>Sell Short Exempt</td><td>Short sale exempt from uptick rules (e.g., market maker).</td></tr>
+              <tr><td class="val-code">B</td><td>As Defined</td><td>Used in multi-leg orders where side is defined at the leg level.</td></tr>
+              <tr><td class="val-code">C</td><td>Opposite</td><td>Used in spreads — opposite side to the defining leg.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>TimeInForce (Tag 59)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>TIF</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">0</td><td>Day</td><td>Order valid for current trading day only. Expires at end of session if unfilled.</td></tr>
+              <tr><td class="val-code">1</td><td>GTC</td><td>Good Till Cancel. Remains live across sessions until filled or explicitly canceled.</td></tr>
+              <tr><td class="val-code">2</td><td>At the Opening</td><td>Execute at the opening price; cancel if not executed at open.</td></tr>
+              <tr><td class="val-code">3</td><td>IOC</td><td>Immediate Or Cancel. Execute available quantity immediately; cancel remainder.</td></tr>
+              <tr><td class="val-code">4</td><td>FOK</td><td>Fill Or Kill. Execute entire quantity immediately or cancel entirely.</td></tr>
+              <tr><td class="val-code">5</td><td>GTX</td><td>Good Till Crossing (pre/post market).</td></tr>
+              <tr><td class="val-code">6</td><td>GTD</td><td>Good Till Date. Specify expiry date in ExpireDate (432) or ExpireTime (126).</td></tr>
+              <tr><td class="val-code">7</td><td>At the Close</td><td>Execute at closing price (MOC — Market On Close).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Execution Reports -->
+      <div class="topic">
+        <h3>ExecutionReport — ExecType and OrdStatus</h3>
+        <p>The ExecutionReport (35=8) is the most critical message in FIX. It is sent in response to every order lifecycle event. Two fields work together to describe the current state: <strong>ExecType (150)</strong> describes what happened in this particular report (what event triggered this ExecutionReport), while <strong>OrdStatus (39)</strong> describes the cumulative state of the order after this event.</p>
+
+        <h4>ExecType (Tag 150) — What happened</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>ExecType</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">0</td><td>New</td><td>Order accepted and acknowledged. No fill yet.</td></tr>
+              <tr><td class="val-code">1</td><td>Partial Fill</td><td>A partial fill execution occurred. (FIX 4.4 deprecated in favor of F=Trade)</td></tr>
+              <tr><td class="val-code">2</td><td>Fill</td><td>Order fully filled. (FIX 4.4 deprecated in favor of F=Trade)</td></tr>
+              <tr><td class="val-code">3</td><td>Done For Day</td><td>No more activity for the day (e.g., Day order at EOD).</td></tr>
+              <tr><td class="val-code">4</td><td>Canceled</td><td>Cancel request accepted, order is canceled.</td></tr>
+              <tr><td class="val-code">5</td><td>Replaced</td><td>Cancel-replace request accepted, order has been replaced.</td></tr>
+              <tr><td class="val-code">6</td><td>Pending Cancel</td><td>Cancel request received, pending acknowledgment.</td></tr>
+              <tr><td class="val-code">8</td><td>Rejected</td><td>Order was rejected. Check OrdRejReason (103) for details.</td></tr>
+              <tr><td class="val-code">A</td><td>Pending New</td><td>Order received, pending acknowledgment (e.g., crossing network).</td></tr>
+              <tr><td class="val-code">C</td><td>Expired</td><td>Order has expired (GTD past expiry date, or Day at EOD).</td></tr>
+              <tr><td class="val-code">E</td><td>Pending Replace</td><td>Cancel-replace request received, pending processing.</td></tr>
+              <tr><td class="val-code">F</td><td>Trade</td><td>A trade execution (fill). FIX 4.4 preferred value for fills. Use with LastQty (32) and LastPx (31).</td></tr>
+              <tr><td class="val-code">G</td><td>Trade Correct</td><td>Correction of a prior trade report.</td></tr>
+              <tr><td class="val-code">H</td><td>Trade Cancel</td><td>Cancellation of a prior trade report (bust).</td></tr>
+              <tr><td class="val-code">I</td><td>Order Status</td><td>Response to an OrderStatusRequest. No event occurred; just a status snapshot.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>OrdStatus (Tag 39) — Current order state</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>OrdStatus</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">0</td><td>New</td><td>Order received and live, no fills yet.</td></tr>
+              <tr><td class="val-code">1</td><td>Partially Filled</td><td>Some quantity filled, remainder still live.</td></tr>
+              <tr><td class="val-code">2</td><td>Filled</td><td>Entire order quantity has been filled. Terminal state.</td></tr>
+              <tr><td class="val-code">3</td><td>Done For Day</td><td>Will not trade again until next session.</td></tr>
+              <tr><td class="val-code">4</td><td>Canceled</td><td>Successfully canceled. Terminal state.</td></tr>
+              <tr><td class="val-code">5</td><td>Replaced</td><td>Order has been replaced by a newer order (via G message).</td></tr>
+              <tr><td class="val-code">6</td><td>Pending Cancel</td><td>Cancel request outstanding.</td></tr>
+              <tr><td class="val-code">8</td><td>Rejected</td><td>Order rejected. Terminal state.</td></tr>
+              <tr><td class="val-code">A</td><td>Pending New</td><td>Awaiting acknowledgment.</td></tr>
+              <tr><td class="val-code">C</td><td>Expired</td><td>Order has expired. Terminal state.</td></tr>
+              <tr><td class="val-code">E</td><td>Pending Replace</td><td>Cancel-replace request outstanding.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-label">ExecutionReport — Full Fill Example</div>
+        <div class="code-block"><pre><span class="fix-tag">8</span>=<span class="fix-value">FIX.4.4</span><span class="fix-sep">|</span><span class="fix-tag">9</span>=<span class="fix-value">195</span><span class="fix-sep">|</span><span class="fix-tag">35</span>=<span class="fix-value">8</span><span class="fix-sep">|</span><span class="fix-tag">49</span>=<span class="fix-value">SELLSIDE1</span><span class="fix-sep">|</span><span class="fix-tag">56</span>=<span class="fix-value">BUYSIDE1</span><span class="fix-sep">|</span><span class="fix-tag">34</span>=<span class="fix-value">47</span><span class="fix-sep">|</span>
+<span class="fix-tag">52</span>=<span class="fix-value">20240115-09:30:01.234</span><span class="fix-sep">|</span>
+<span class="fix-tag">37</span>=<span class="fix-value">EXCH-98765</span><span class="fix-sep">|</span>  <span class="fix-comment">Tag 37 = OrderID (exchange-assigned)</span>
+<span class="fix-tag">11</span>=<span class="fix-value">ORD-001</span><span class="fix-sep">|</span>     <span class="fix-comment">Tag 11 = ClOrdID (client-assigned, echoed)</span>
+<span class="fix-tag">17</span>=<span class="fix-value">EXEC-55512</span><span class="fix-sep">|</span>  <span class="fix-comment">Tag 17 = ExecID (unique execution identifier)</span>
+<span class="fix-tag">150</span>=<span class="fix-value">F</span><span class="fix-sep">|</span>           <span class="fix-comment">Tag 150 = ExecType: F=Trade (fill event)</span>
+<span class="fix-tag">39</span>=<span class="fix-value">2</span><span class="fix-sep">|</span>            <span class="fix-comment">Tag 39 = OrdStatus: 2=Filled</span>
+<span class="fix-tag">55</span>=<span class="fix-value">AAPL</span><span class="fix-sep">|</span>         <span class="fix-comment">Tag 55 = Symbol</span>
+<span class="fix-tag">54</span>=<span class="fix-value">1</span><span class="fix-sep">|</span>            <span class="fix-comment">Tag 54 = Side: 1=Buy</span>
+<span class="fix-tag">38</span>=<span class="fix-value">100</span><span class="fix-sep">|</span>           <span class="fix-comment">Tag 38 = OrderQty: 100</span>
+<span class="fix-tag">32</span>=<span class="fix-value">100</span><span class="fix-sep">|</span>           <span class="fix-comment">Tag 32 = LastQty: 100 (this fill)</span>
+<span class="fix-tag">31</span>=<span class="fix-value">182.48</span><span class="fix-sep">|</span>        <span class="fix-comment">Tag 31 = LastPx: 182.48 (this fill price)</span>
+<span class="fix-tag">14</span>=<span class="fix-value">100</span><span class="fix-sep">|</span>           <span class="fix-comment">Tag 14 = CumQty: 100 (total filled)</span>
+<span class="fix-tag">6</span>=<span class="fix-value">182.48</span><span class="fix-sep">|</span>         <span class="fix-comment">Tag 6 = AvgPx: 182.48 (average fill price)</span>
+<span class="fix-tag">151</span>=<span class="fix-value">0</span><span class="fix-sep">|</span>           <span class="fix-comment">Tag 151 = LeavesQty: 0 (remaining unfilled)</span>
+<span class="fix-tag">10</span>=<span class="fix-value">237</span><span class="fix-sep">|</span></pre></div>
+      </div>
+
+      <!-- Market Data -->
+      <div class="topic">
+        <h3>Market Data Messages</h3>
+        <p>FIX supports market data dissemination via three main message types. A client sends a <strong>MarketDataRequest (35=V)</strong> specifying the instruments, entry types, and update method. The server responds with either a snapshot or ongoing updates.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>MsgType</th><th>Name</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">V</td><td>MarketDataRequest</td><td>Subscribe to or unsubscribe from market data. SubscriptionRequestType (263): 0=Snapshot, 1=Snapshot+Updates, 2=Disable. MDReqID (262) identifies the subscription.</td></tr>
+              <tr><td class="val-code">W</td><td>MarketDataSnapshotFullRefresh</td><td>Full point-in-time snapshot of the order book/quotes for one or more instruments. Contains repeating group of MDEntries (NoMDEntries 268).</td></tr>
+              <tr><td class="val-code">X</td><td>MarketDataIncrementalRefresh</td><td>Incremental update to previously-sent snapshot. MDUpdateAction (279): 0=New, 1=Change, 2=Delete. More bandwidth-efficient than repeated snapshots.</td></tr>
+              <tr><td class="val-code">Y</td><td>MarketDataRequestReject</td><td>Server rejects a MarketDataRequest. MDReqRejReason (281) provides reason code.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>MDEntryType (Tag 269)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>Entry Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">0</td><td>Bid</td><td>Best bid price and size (or full bid side of book)</td></tr>
+              <tr><td class="val-code">1</td><td>Offer</td><td>Best offer/ask price and size</td></tr>
+              <tr><td class="val-code">2</td><td>Trade</td><td>Last trade price and size</td></tr>
+              <tr><td class="val-code">3</td><td>Index Value</td><td>Current index value</td></tr>
+              <tr><td class="val-code">4</td><td>Opening Price</td><td>Opening price for the session</td></tr>
+              <tr><td class="val-code">5</td><td>Closing Price</td><td>Previous session closing price</td></tr>
+              <tr><td class="val-code">6</td><td>Settlement Price</td><td>Daily settlement price (derivatives)</td></tr>
+              <tr><td class="val-code">7</td><td>Trading Session High Price</td><td>Session high</td></tr>
+              <tr><td class="val-code">8</td><td>Trading Session Low Price</td><td>Session low</td></tr>
+              <tr><td class="val-code">B</td><td>Trade Volume</td><td>Cumulative volume traded</td></tr>
+              <tr><td class="val-code">C</td><td>Open Interest</td><td>Open interest (futures/options)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODULE 3: FX AND DERIVATIVES
+  ========================================================== -->
+  <section class="module" id="module-3">
+    <div class="module-header" onclick="toggleModule(this)">
+      <div class="module-num">3</div>
+      <div>
+        <div class="module-title">FIX for FX and Derivatives</div>
+        <div class="module-subtitle">FX spot/forward/swap/NDF, interest rate swaps, bonds, MiFID II regulatory fields</div>
+      </div>
+      <span class="module-toggle">&#9660;</span>
+    </div>
+    <div class="module-body">
+
+      <!-- FX Overview -->
+      <div class="topic">
+        <h3>FX Trading via FIX</h3>
+        <p>FIX 4.4 was specifically designed with foreign exchange in mind, and it is the dominant protocol for FX electronic trading. FX orders in FIX are submitted as NewOrderSingle (35=D) messages with instrument and settlement fields appropriate to the FX product type. The key FX-specific concept is that FX trades are defined by a <strong>currency pair</strong> (Symbol=EUR/USD), a <strong>settlement type</strong> (spot, forward, swap), and a <strong>notional amount</strong> that can be expressed in either the base or term currency.</p>
+        <p>Unlike equities where OrderQty is always in shares, FX orders use either <strong>OrderQty (38)</strong> for base currency notional or <strong>CashOrderQty (152)</strong> for term (counter) currency notional. For example, buying EUR/USD with OrderQty=1000000 means buying 1 million EUR; the USD equivalent is computed at the traded rate. The Currency (15) field specifies which currency the notional is denominated in.</p>
+
+        <h4>Settlement Types — SettlType (Tag 63)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>SettlType</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">0</td><td>Regular / FX Spot</td><td>Standard T+2 settlement for most currency pairs (T+1 for USD/CAD, USD/RUB)</td></tr>
+              <tr><td class="val-code">1</td><td>Cash</td><td>Same-day settlement (T+0)</td></tr>
+              <tr><td class="val-code">2</td><td>Next Day</td><td>Tom-next, T+1 settlement</td></tr>
+              <tr><td class="val-code">5</td><td>When Issued</td><td>Settlement date TBD</td></tr>
+              <tr><td class="val-code">6</td><td>Future</td><td>Forward settlement — use SettlDate (64) to specify exact value date</td></tr>
+              <tr><td class="val-code">7</td><td>When and If Issued</td><td>Conditional settlement</td></tr>
+              <tr><td class="val-code">8</td><td>Sellers Option</td><td>Seller chooses settlement date within range</td></tr>
+              <tr><td class="val-code">9</td><td>T+5</td><td>Five business days</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FX Spot and Forward -->
+      <div class="topic">
+        <h3>FX Spot, Forward, and Swap</h3>
+
+        <h4>FX Spot Order</h4>
+        <p>An FX spot trade settles at the standard spot value date for the currency pair (typically T+2 for major pairs). In FIX, submit a NewOrderSingle with SettlType=0 (Regular). The SettlDate (64) field may be omitted (the system defaults to spot) or explicitly set to the calculated spot date.</p>
+
+        <div class="code-label">FX Spot — NewOrderSingle</div>
+        <div class="code-block"><pre><span class="fix-tag">35</span>=<span class="fix-value">D</span><span class="fix-sep">|</span><span class="fix-tag">11</span>=<span class="fix-value">FX-SPOT-001</span><span class="fix-sep">|</span><span class="fix-tag">55</span>=<span class="fix-value">EUR/USD</span><span class="fix-sep">|</span><span class="fix-tag">54</span>=<span class="fix-value">1</span><span class="fix-sep">|</span>
+<span class="fix-tag">38</span>=<span class="fix-value">5000000</span><span class="fix-sep">|</span>  <span class="fix-comment">Tag 38 = OrderQty: 5M EUR (base currency)</span>
+<span class="fix-tag">15</span>=<span class="fix-value">EUR</span><span class="fix-sep">|</span>      <span class="fix-comment">Tag 15 = Currency: EUR (notional currency)</span>
+<span class="fix-tag">40</span>=<span class="fix-value">2</span><span class="fix-sep">|</span>       <span class="fix-comment">Tag 40 = OrdType: 2=Limit</span>
+<span class="fix-tag">44</span>=<span class="fix-value">1.08450</span><span class="fix-sep">|</span> <span class="fix-comment">Tag 44 = Price: 1.08450 USD per EUR</span>
+<span class="fix-tag">63</span>=<span class="fix-value">0</span><span class="fix-sep">|</span>       <span class="fix-comment">Tag 63 = SettlType: 0=Regular (T+2 spot)</span>
+<span class="fix-tag">64</span>=<span class="fix-value">20240117</span><span class="fix-sep">|</span> <span class="fix-comment">Tag 64 = SettlDate: YYYYMMDD spot value date</span>
+<span class="fix-tag">59</span>=<span class="fix-value">3</span><span class="fix-sep">|</span>       <span class="fix-comment">Tag 59 = TimeInForce: 3=IOC (typical for FX)</span></pre></div>
+
+        <h4>FX Forward</h4>
+        <p>An FX forward is an agreement to exchange currencies at a specified rate on a future value date. The structure is similar to spot, but SettlType=6 (Future) and SettlDate (64) is set to the exact forward value date. Forward points (the difference between the forward rate and the spot rate) are implicit in the Price field — the Price in an FX forward order is the all-in forward outright rate, not the spot rate plus points.</p>
+
+        <h4>FX Swap</h4>
+        <p>An FX swap consists of two legs: a near leg and a far leg, executed simultaneously. The near leg is typically a spot transaction and the far leg is a forward. FIX 4.4 can represent an FX swap in several ways: as a single message using the FXSwap message type, as two linked NewOrderSingle messages with a common LinkID (24), or via the multi-leg order structures. The swap-specific field <strong>SwapPoints (1091)</strong> expresses the far-leg price adjustment relative to the near leg. <strong>FutSettDate2 (193)</strong> specifies the far leg settlement date, while SettlDate (64) is the near leg date.</p>
+
+        <h4>NDF — Non-Deliverable Forward</h4>
+        <p>A Non-Deliverable Forward is a forward contract where physical delivery does not occur. Instead, on the fixing date, the difference between the contracted forward rate and the spot fixing rate is settled in a settlement currency (typically USD). Key NDF-specific fields: <strong>SettlCurrency (120)</strong> specifies the settlement currency, and the fixing date is specified separately. NDFs are common for emerging market currencies where capital controls prevent delivery (CNH, INR, BRL, KRW).</p>
+      </div>
+
+      <!-- Derivatives -->
+      <div class="topic">
+        <h3>Interest Rate Swaps and Cross-Currency Swaps</h3>
+        <p>FIX 4.4 supports complex OTC derivatives including interest rate swaps (IRS) and cross-currency swaps (CCS) through the SecurityType (167) field and component blocks for leg definitions. For IRS and CCS, FIX is often used in conjunction with <strong>FpML</strong> (Financial products Markup Language), where the FIX message carries trade identifiers and high-level economics, while the full legal definition is expressed in FpML embedded within the message or referenced by an ID.</p>
+
+        <h4>Key SecurityType Values (Tag 167)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>Security Type</th><th>Asset Class</th></tr></thead>
+            <tbody>
+              <tr><td class="val-code">CS</td><td>Common Stock</td><td>Equities</td></tr>
+              <tr><td class="val-code">PS</td><td>Preferred Stock</td><td>Equities</td></tr>
+              <tr><td class="val-code">FUT</td><td>Future</td><td>Listed Derivatives</td></tr>
+              <tr><td class="val-code">OPT</td><td>Option</td><td>Listed Derivatives</td></tr>
+              <tr><td class="val-code">IRS</td><td>Interest Rate Swap</td><td>OTC Rates</td></tr>
+              <tr><td class="val-code">CCS</td><td>Cross-Currency Swap</td><td>OTC FX/Rates</td></tr>
+              <tr><td class="val-code">FOR</td><td>Foreign Exchange Contract (FX Forward)</td><td>OTC FX</td></tr>
+              <tr><td class="val-code">FXNDF</td><td>FX Non-Deliverable Forward</td><td>OTC FX EM</td></tr>
+              <tr><td class="val-code">TBOND</td><td>US Treasury Bond</td><td>Fixed Income</td></tr>
+              <tr><td class="val-code">TNOTE</td><td>US Treasury Note</td><td>Fixed Income</td></tr>
+              <tr><td class="val-code">CORP</td><td>Corporate Bond</td><td>Fixed Income</td></tr>
+              <tr><td class="val-code">MUNI</td><td>Municipal Bond</td><td>Fixed Income</td></tr>
+              <tr><td class="val-code">MBS</td><td>Mortgage-Backed Security</td><td>Fixed Income</td></tr>
+              <tr><td class="val-code">SUPRA</td><td>Supra-national Bond</td><td>Fixed Income</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Fixed Income -->
+      <div class="topic">
+        <h3>FIX for Bonds and Fixed Income</h3>
+        <p>Fixed income trading via FIX uses the same NewOrderSingle and ExecutionReport flow but with bond-specific fields. Bond prices are expressed as a <strong>percentage of par</strong> in the Price (44) field (e.g., 98.75 means 98.75% of face value). The Yield (236) field carries the yield-to-maturity or yield-to-worst. Accrued interest is handled via AccruedInterestRate (158) or AccruedInterestAmt (159).</p>
+        <p>Bond identification uses CUSIP, ISIN, or SEDOL via the SecurityID (48) and SecurityIDSource (22) fields. SecurityIDSource=1 means CUSIP, =4 means ISIN, =5 means RIC. For bonds with complex structures (callable, puttable, convertible), additional fields describe embedded options. Settlement for most bonds is T+2 (government) or T+3 (corporate), specified via SettlDate (64).</p>
+        <p>The <strong>Parties component block</strong> (PartyID 448, PartyIDSource 447, PartyRole 452) is extensively used in bond markets for regulatory reporting — identifying the executing broker, the clearing firm, the client, and the trader. This block repeats (NoPartyIDs 453) to accommodate multiple parties in a single transaction.</p>
+      </div>
+
+      <!-- Regulatory Fields -->
+      <div class="topic">
+        <h3>Regulatory Fields — MiFID II / MiFIR</h3>
+        <p>MiFID II (Markets in Financial Instruments Directive II), effective from January 2018, introduced extensive transaction reporting obligations for EU regulated firms. FIX 4.4 and FIX 5.0 SP2 were extended with fields to carry MiFID II-required data.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tag</th><th>Field Name</th><th>MiFID II Use</th></tr></thead>
+            <tbody>
+              <tr><td class="tag-num">448</td><td class="tag-name">PartyID</td><td>LEI (Legal Entity Identifier) of counterparty, executing firm, or trader (20-character ISO 17442 code)</td></tr>
+              <tr><td class="tag-num">447</td><td class="tag-name">PartyIDSource</td><td>N=LEI (used for LEI identification in MiFID II reports)</td></tr>
+              <tr><td class="tag-num">452</td><td class="tag-name">PartyRole</td><td>1=Executing Firm, 3=Client ID, 17=Contra Firm, 54=Trader, 65=Investment Decision Maker</td></tr>
+              <tr><td class="tag-num">851</td><td class="tag-name">LastLiquidityInd</td><td>1=Added Liquidity, 2=Removed Liquidity, 3=Liquidity Routing Decision (dark pool/SOR)</td></tr>
+              <tr><td class="tag-num">1390</td><td class="tag-name">TradingCapacity</td><td>1=Agent, 2=Principal, 5=Market Maker, 7=Riskless Principal</td></tr>
+              <tr><td class="tag-num">58</td><td class="tag-name">Text</td><td>Free text — sometimes used for short selling flags, waiver indicators</td></tr>
+              <tr><td class="tag-num">2404</td><td class="tag-name">ShortSellExemptionReason</td><td>FIX 5.0 SP2: reason for short selling exemption</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-purple">
+          <strong>LEI in FIX:</strong> Under MiFID II, transaction reports must include the LEI of the executing entity and the investment firm's client where applicable. In FIX, LEIs are carried in the Parties component block with PartyIDSource=N (LEI) and the appropriate PartyRole.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODULE 4: FIX 5.0 / FIXT 1.1
+  ========================================================== -->
+  <section class="module" id="module-4">
+    <div class="module-header" onclick="toggleModule(this)">
+      <div class="module-num">4</div>
+      <div>
+        <div class="module-title">FIX 5.0 and FIXT 1.1</div>
+        <div class="module-subtitle">Transport independence, session/application layer separation, versioning, FIX 5.0 SP2</div>
+      </div>
+      <span class="module-toggle">&#9660;</span>
+    </div>
+    <div class="module-body">
+
+      <!-- Why FIX 5.0 -->
+      <div class="topic">
+        <h3>Why FIX 5.0 — Transport Independence</h3>
+        <p>Prior to FIX 5.0, the session and application layers were tightly coupled within a single version namespace. FIX 4.4, for example, defined both the session management protocol AND the application messages (orders, reports, market data) under the same version label. This meant that upgrading the application layer required also upgrading the session layer, which is a disruptive change for all connected counterparties.</p>
+        <p>FIX 5.0 decoupled these layers. The <strong>FIXT 1.1</strong> specification defines the session layer independently of any application version. FIXT stands for "FIX Transport," and it replaces the FIX 4.x session layer. FIXT sessions use <strong>BeginString=FIXT.1.1</strong> in the header, clearly distinguishing them from legacy FIX 4.x sessions.</p>
+        <p>The benefit of transport independence is that multiple application versions can coexist over a single FIXT session. A firm can upgrade its FIX 5.0 application messages independently of the session layer, and different messages within the same session can even use different application versions (controlled via the <strong>ApplVerID (1128)</strong> field). This was designed to ease incremental adoption of new FIX standards without requiring coordinated version upgrades across all counterparties simultaneously.</p>
+        <div class="callout callout-green">
+          <strong>Key difference:</strong> In FIX 4.x, BeginString (tag 8) identifies both the session protocol version AND the application message version (e.g., "FIX.4.4"). In FIX 5.0/FIXT, BeginString identifies only the transport version ("FIXT.1.1"), and application versioning is handled separately via ApplVerID (1128) or DefaultApplVerID (1137).
+        </div>
+      </div>
+
+      <!-- FIXT 1.1 -->
+      <div class="topic">
+        <h3>FIXT 1.1 — Session Layer Protocol</h3>
+        <p>FIXT 1.1 retains all the session layer semantics from FIX 4.x: Logon/Logout, heartbeating, sequence numbers, ResendRequest, SequenceReset, and Reject. The key addition is the <strong>DefaultApplVerID (1137)</strong> field in the Logon message, which tells the counterparty what application version will be used for messages that don't explicitly specify an application version.</p>
+        <p>During FIXT session establishment, the initiator specifies its DefaultApplVerID in the Logon. The acceptor may respond with a different DefaultApplVerID if it prefers a different version, or it may reject the Logon if it doesn't support the requested version. Common DefaultApplVerID values include "7" for FIX.4.4, "8" for FIX50, and "9" for FIX50SP1, "A" for FIX50SP2.</p>
+        <p>For individual messages, <strong>ApplVerID (1128)</strong> can override the session default. This allows, for example, a session configured for FIX 5.0 SP2 to also send FIX 4.4-formatted messages by including ApplVerID with the appropriate version code. The <strong>ApplExtID (1156)</strong> field is used when extension packs beyond the base specification are needed.</p>
+
+        <div class="code-label">FIXT 1.1 Logon Example</div>
+        <div class="code-block"><pre><span class="fix-tag">8</span>=<span class="fix-value">FIXT.1.1</span><span class="fix-sep">|</span>  <span class="fix-comment">Tag 8 = BeginString: FIXT.1.1 (NOT FIX.4.x)</span>
+<span class="fix-tag">9</span>=<span class="fix-value">88</span><span class="fix-sep">|</span>
+<span class="fix-tag">35</span>=<span class="fix-value">A</span><span class="fix-sep">|</span>
+<span class="fix-tag">49</span>=<span class="fix-value">BUYSIDE1</span><span class="fix-sep">|</span>
+<span class="fix-tag">56</span>=<span class="fix-value">SELLSIDE1</span><span class="fix-sep">|</span>
+<span class="fix-tag">34</span>=<span class="fix-value">1</span><span class="fix-sep">|</span>
+<span class="fix-tag">52</span>=<span class="fix-value">20240115-08:00:00.000</span><span class="fix-sep">|</span>
+<span class="fix-tag">98</span>=<span class="fix-value">0</span><span class="fix-sep">|</span>
+<span class="fix-tag">108</span>=<span class="fix-value">30</span><span class="fix-sep">|</span>
+<span class="fix-tag">1137</span>=<span class="fix-value">9</span><span class="fix-sep">|</span>   <span class="fix-comment">Tag 1137 = DefaultApplVerID: 9=FIX50SP1</span>
+<span class="fix-tag">10</span>=<span class="fix-value">044</span><span class="fix-sep">|</span></pre></div>
+      </div>
+
+      <!-- FIX 5.0 vs FIX 4.4 Comparison -->
+      <div class="topic">
+        <h3>FIX 5.0 vs FIX 4.4 — Comparison</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Feature</th><th>FIX 4.4</th><th>FIX 5.0 / FIXT 1.1</th></tr></thead>
+            <tbody>
+              <tr><td>BeginString</td><td class="val-code">FIX.4.4</td><td class="val-code">FIXT.1.1</td></tr>
+              <tr><td>Session layer</td><td>Bundled with application version</td><td>Separate FIXT 1.1 protocol</td></tr>
+              <tr><td>App versioning</td><td>Implicit (same as session)</td><td>Explicit via ApplVerID (1128) and DefaultApplVerID (1137)</td></tr>
+              <tr><td>Multi-version</td><td>Not supported on same session</td><td>Multiple app versions on one FIXT session</td></tr>
+              <tr><td>Party model</td><td>Parties component (FIX 4.4)</td><td>Enhanced party model with additional roles</td></tr>
+              <tr><td>Market data</td><td>35=V/W/X</td><td>Enhanced with additional entry types and fields</td></tr>
+              <tr><td>Derivatives</td><td>Basic multi-leg support</td><td>Extended instrument definitions</td></tr>
+              <tr><td>Adoption</td><td>Very widespread (dominant for most venues)</td><td>Selective (used where transport flexibility matters)</td></tr>
+              <tr><td>FpML integration</td><td>Limited</td><td>Better hooks for FpML embeds</td></tr>
+              <tr><td>Orchestra</td><td>Not natively supported</td><td>FIX Orchestra machine-readable rules (later addition)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FIX 5.0 SP2 -->
+      <div class="topic">
+        <h3>FIX 5.0 SP2 and FIX Orchestra</h3>
+        <p>FIX 5.0 Service Pack 2 (SP2) is the current production release of the FIX 5.0 specification. It adds a large number of new fields and message types, particularly around MiFID II regulatory requirements, enhanced party identification (including LEI support), improved coverage for complex derivatives instruments, and better structured reporting.</p>
+        <p>SP2 introduces the concept of <strong>extension packs</strong> — optional additions to the base specification that cover specific asset classes or regulatory regimes. These are identified by ApplExtID (1156) in messages. This modular approach allows FIX to evolve incrementally without disrupting the base specification.</p>
+        <p><strong>FIX Orchestra</strong> is a machine-readable format for specifying FIX message rules and workflows, introduced alongside later FIX 5.0 work. FIX Orchestra (ISO 20022-inspired) allows vendors and venues to publish their FIX specifications in a structured format that can be consumed by development tools, validators, and test harnesses — reducing integration ambiguity. It represents the future direction of FIX standardization.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODULE 5: ITCH & OUCH
+  ========================================================== -->
+  <section class="module" id="module-5">
+    <div class="module-header" onclick="toggleModule(this)">
+      <div class="module-num">5</div>
+      <div>
+        <div class="module-title">Market Data Protocols — ITCH &amp; OUCH</div>
+        <div class="module-subtitle">Binary protocols, NASDAQ ITCH 5.0, OUCH order entry, FAST/SBE, protocol comparisons</div>
+      </div>
+      <span class="module-toggle">&#9660;</span>
+    </div>
+    <div class="module-body">
+
+      <!-- ITCH Overview -->
+      <div class="topic">
+        <h3>ITCH Protocol — Full Order Book Market Data</h3>
+        <p>ITCH is NASDAQ's proprietary binary market data protocol used for disseminating full order book (Level 3) data. Unlike FIX, which encodes messages as text tag=value pairs, ITCH uses a compact <strong>binary format</strong> where each field is a fixed-width binary value at a defined byte offset. This eliminates the overhead of tag numbers and value delimiters, dramatically reducing message size and enabling much higher throughput and lower latency.</p>
+        <p>ITCH is broadcast over <strong>multicast UDP</strong> (rather than point-to-point TCP like FIX), which allows hundreds of subscribers to receive the same data stream simultaneously without multiplying bandwidth at the source. The trade-off is that UDP provides no delivery guarantee — ITCH uses a sequencing mechanism and a separate <strong>recovery/retransmission service</strong> (OUCH-based or SOUP TCP) for any gaps detected in the sequence.</p>
+        <p>ITCH 5.0 (the current version for NASDAQ TotalView) provides the full order book for NASDAQ-listed securities at nanosecond timestamp precision. Each Add Order message adds a specific order to the book at a specific price level; Executed, Canceled, Deleted, and Replaced messages maintain the book state. A consumer can reconstruct the full NASDAQ book in real-time by processing the ITCH stream.</p>
+
+        <h4>ITCH 5.0 Message Types</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Char</th><th>Description</th><th>Key Fields</th></tr></thead>
+            <tbody>
+              <tr><td>System Event</td><td class="val-code">S</td><td>Market-wide events (start/end of trading day, start/end of messages)</td><td>Timestamp, EventCode (O/S/Q/M/E/C)</td></tr>
+              <tr><td>Stock Directory</td><td class="val-code">R</td><td>Static reference data for each listed security</td><td>StockLocate, Stock (8 chars), MarketCategory, FinancialStatusIndicator, SharesOutstanding, RoundLotSize</td></tr>
+              <tr><td>Stock Trading Action</td><td class="val-code">H</td><td>Trading halts and resumes per security</td><td>StockLocate, Stock, TradingState (H/P/Q/T), Reason</td></tr>
+              <tr><td>REG SHO Short Sale Price Test</td><td class="val-code">Y</td><td>Short-sale restriction status per security (SEC Rule 201)</td><td>RegSHOAction (0=No restriction, 1=Activated, 2=Continued)</td></tr>
+              <tr><td>Market Participant Position</td><td class="val-code">L</td><td>Market maker participation flags</td><td>MPID (4-char market participant), Stock, PrimaryMarketMaker, MarketMakerMode</td></tr>
+              <tr><td>Add Order (no MPID)</td><td class="val-code">A</td><td>New order added to order book — anonymous</td><td>Timestamp (ns), OrderReferenceNumber (8 bytes), Buy/Sell, Shares, Stock (8 chars), Price</td></tr>
+              <tr><td>Add Order (with MPID)</td><td class="val-code">F</td><td>New order added to order book — attributed to market maker</td><td>Same as A plus Attribution (MPID 4 chars)</td></tr>
+              <tr><td>Order Executed</td><td class="val-code">E</td><td>An existing order executed in full or part</td><td>Timestamp, OrderReferenceNumber, ExecutedShares, MatchNumber</td></tr>
+              <tr><td>Order Executed with Price</td><td class="val-code">C</td><td>Order executed at a different price (e.g., cross)</td><td>Same as E plus PrintableFlag, ExecutionPrice</td></tr>
+              <tr><td>Order Cancel</td><td class="val-code">X</td><td>Partial cancellation — order still live with reduced quantity</td><td>Timestamp, OrderReferenceNumber, CanceledShares</td></tr>
+              <tr><td>Order Delete</td><td class="val-code">D</td><td>Order fully removed from book</td><td>Timestamp, OrderReferenceNumber</td></tr>
+              <tr><td>Order Replace</td><td class="val-code">U</td><td>Cancel existing order and add replacement (new ref num)</td><td>OriginalOrderReferenceNumber, NewOrderReferenceNumber, Shares, Price</td></tr>
+              <tr><td>Trade (non-cross)</td><td class="val-code">P</td><td>Executed trade not from a displayed order (e.g., hidden or odd-lot)</td><td>Timestamp, OrderReferenceNumber, Buy/Sell, Shares, Stock, Price, MatchNumber</td></tr>
+              <tr><td>Cross Trade</td><td class="val-code">Q</td><td>NASDAQ cross execution (opening, closing, halt, IPO)</td><td>Shares, Stock, CrossPrice, MatchNumber, CrossType</td></tr>
+              <tr><td>Broken Trade</td><td class="val-code">B</td><td>Previously reported trade canceled/broken</td><td>Timestamp, MatchNumber</td></tr>
+              <tr><td>NOII</td><td class="val-code">I</td><td>Net Order Imbalance Indicator — pre-open/close imbalance information</td><td>PairedShares, ImbalanceShares, ImbalanceDirection, Stock, FarPrice, NearPrice, ReferencePrice, CrossType, PriceVariationIndicator</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ITCH Message Format -->
+      <div class="topic">
+        <h3>ITCH 5.0 Message Format</h3>
+        <p>ITCH messages are binary and fixed-format. Each message begins with a <strong>2-byte message length</strong> prefix (in SOUP-over-TCP framing) followed by a <strong>1-byte message type</strong> character. All fields are big-endian (network byte order). Timestamps are 64-bit unsigned integers representing nanoseconds past midnight of the current trading day.</p>
+        <p>The binary encoding means no tag numbers, no delimiters, no variable-length encoding for most fields. For example, an Add Order (type A) message is exactly <strong>36 bytes</strong>: 2-byte framing length, 1-byte type, 2-byte StockLocate, 2-byte TrackingNumber, 6-byte Timestamp, 8-byte OrderReferenceNumber, 1-byte Buy/Sell, 4-byte Shares, 8-byte Stock (space-padded), 4-byte Price (expressed as 4-decimal-places integer). This fixed layout means a parser can extract fields by direct byte offset with no parsing logic — ideal for low-latency systems.</p>
+
+        <div class="code-label">ITCH Add Order (Type A) — Binary Layout (36 bytes)</div>
+        <div class="code-block"><pre><span class="fix-comment">Offset  Len  Field                    Type
+------  ---  -----                    ----
+0       2    Message Length           uint16  (SOUP framing, big-endian)
+2       1    Message Type             char    'A' = Add Order
+3       2    Stock Locate             uint16  (symbol lookup code)
+5       2    Tracking Number          uint16  (NASDAQ internal tracking)
+7       6    Timestamp                uint48  nanoseconds since midnight
+13      8    Order Reference Number   uint64  unique order identifier
+21      1    Buy/Sell Indicator       char    'B'=Buy  'S'=Sell
+22      4    Shares                   uint32  order quantity
+26      8    Stock                    alpha8  right-padded with spaces
+34      4    Price                    uint32  x 10,000 (e.g., 182500 = $18.2500)
+38      4    [Type F only: MPID]      alpha4  market participant ID</span></pre></div>
+      </div>
+
+      <!-- OUCH Protocol -->
+      <div class="topic">
+        <h3>OUCH Protocol — Order Entry</h3>
+        <p>OUCH is NASDAQ's binary order entry protocol — the counterpart to ITCH for order submission. While ITCH is an outbound market data feed (venue to participants), OUCH is an inbound order entry protocol (participants to venue). Like ITCH, OUCH uses compact binary encoding rather than FIX's text tag=value format, enabling very low-latency order submission.</p>
+        <p>OUCH sessions run over <strong>SOUP TCP</strong> (NASDAQ's simple sequenced packet protocol over TCP) or the newer <strong>OUCH over SoupBinTCP</strong>. This provides reliable, sequenced, point-to-point connectivity — unlike ITCH which uses multicast UDP. Each OUCH session maintains sequence numbers for both inbound (client-to-NASDAQ) and outbound (NASDAQ-to-client) message streams.</p>
+
+        <h4>OUCH Client-to-Server Messages (Inbound)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Char</th><th>Key Fields</th></tr></thead>
+            <tbody>
+              <tr><td>Enter Order</td><td class="val-code">O</td><td>OrderToken (14-char, client-assigned unique ID), Buy/Sell, Shares, Stock, Price, TimeInForce, Firm, Display (Y/N/A/I), Capacity, InterMarketSweep, MinimumQuantity, CrossType, CustomerType</td></tr>
+              <tr><td>Replace Order</td><td class="val-code">U</td><td>ExistingOrderToken, ReplacementOrderToken, Shares, Price, TimeInForce, Display, InterMarketSweep, MinimumQuantity</td></tr>
+              <tr><td>Cancel Order</td><td class="val-code">X</td><td>OrderToken (of the order to cancel)</td></tr>
+              <tr><td>Modify Order</td><td class="val-code">M</td><td>OrderToken, BuyOrSell, Quantity (partial modification)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>OUCH Server-to-Client Messages (Outbound)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Char</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>System Event</td><td class="val-code">S</td><td>Market-wide system events (start/end of trading)</td></tr>
+              <tr><td>Order Accepted</td><td class="val-code">A</td><td>Order was accepted. Returns OrderToken, OrderReferenceNumber (exchange-assigned), Buy/Sell, Shares, Stock, Price, TimeInForce, Firm, Display, Capacity, OrderState, BBO Weight</td></tr>
+              <tr><td>Order Replaced</td><td class="val-code">U</td><td>Replace accepted. Returns new OrderReferenceNumber.</td></tr>
+              <tr><td>Order Canceled</td><td class="val-code">C</td><td>Order canceled. Reason: U=User Request, I=Immediate or Cancel, D=Timeout, E=Supervisory, T=Regulatory, others.</td></tr>
+              <tr><td>Order Executed</td><td class="val-code">E</td><td>Full or partial fill. ExecutedShares, ExecutionPrice, LiquidityFlag (A=Added, R=Removed, etc.), MatchNumber.</td></tr>
+              <tr><td>Broken Trade</td><td class="val-code">B</td><td>Previously reported execution has been canceled (trade bust).</td></tr>
+              <tr><td>Order Rejected</td><td class="val-code">J</td><td>Order rejected. RejectReason code identifies why (e.g., 'T'=Too many orders, 'Z'=Invalid stock, 'Q'=Odd lot).</td></tr>
+              <tr><td>Cancel Pending</td><td class="val-code">P</td><td>Cancel request is pending processing.</td></tr>
+              <tr><td>Cancel Rejected</td><td class="val-code">I</td><td>Cancel request was rejected (order already filled or not found).</td></tr>
+              <tr><td>Order Priority Update</td><td class="val-code">T</td><td>Order's priority has changed (e.g., due to spread protection trigger).</td></tr>
+              <tr><td>Modified Order Accepted</td><td class="val-code">M</td><td>Modify order request accepted.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ITCH vs FIX Comparison -->
+      <div class="topic">
+        <h3>ITCH vs FIX — Protocol Comparison</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dimension</th><th>FIX (Text)</th><th>ITCH/OUCH (Binary)</th></tr></thead>
+            <tbody>
+              <tr><td>Encoding</td><td>ASCII text, tag=value pairs, SOH separator</td><td>Binary, fixed-width fields, byte-offset addressing</td></tr>
+              <tr><td>Message size</td><td>Larger (tag numbers, separators, ASCII digits)</td><td>Compact (minimum bytes per field type)</td></tr>
+              <tr><td>Parsing speed</td><td>Requires scanning for SOH, string-to-int conversion</td><td>Direct memory cast / struct overlay, no parsing</td></tr>
+              <tr><td>Latency</td><td>Microseconds to low milliseconds typical</td><td>Sub-microsecond possible with kernel bypass</td></tr>
+              <tr><td>Throughput</td><td>Thousands to low tens of thousands msg/sec practical</td><td>Millions of messages/sec (ITCH handles full NASDAQ book)</td></tr>
+              <tr><td>Transport</td><td>TCP point-to-point</td><td>ITCH: Multicast UDP; OUCH: TCP</td></tr>
+              <tr><td>Human readability</td><td>High — can be read in a text editor or Wireshark easily</td><td>Low — requires binary decoder</td></tr>
+              <tr><td>Debugging</td><td>Easy — standard text tools work</td><td>Harder — need specialized tools or custom scripts</td></tr>
+              <tr><td>Extensibility</td><td>Add new tags without breaking parsers (ignore unknown tags)</td><td>Fixed format — version changes require code changes</td></tr>
+              <tr><td>Use case</td><td>Order management, SOR, post-trade, OTC</td><td>Market data (ITCH), low-latency direct market access (OUCH)</td></tr>
+              <tr><td>Standardization</td><td>FPL global standard used at hundreds of venues</td><td>Exchange-proprietary (NASDAQ, NYSE have their own variants)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Other Protocols -->
+      <div class="topic">
+        <h3>Other Binary Market Data Protocols</h3>
+
+        <h4>FAST — FIX Adapted for Streaming</h4>
+        <p>FAST is a compression encoding scheme developed by FPL specifically for FIX market data. Rather than replacing FIX's semantics, FAST provides a compression layer that dramatically reduces the bandwidth of FIX market data feeds. FAST uses <strong>stop-bit encoding</strong> for integers (variable-length encoding where the top bit signals the last byte), <strong>field presence maps</strong> (bitmask indicating which optional fields are present), and <strong>template-based encoding</strong> (predefined templates that describe message structure, eliminating the need to transmit field tags). FAST is particularly useful for distributing FIX 4.4 or 5.0 market data over multicast.</p>
+
+        <h4>SBE — Simple Binary Encoding</h4>
+        <p>SBE is an FPL-endorsed binary encoding standard (ISO 23455) designed as a successor to FAST for ultra-low-latency market data. SBE uses fixed-width fields at defined offsets (like ITCH) with schema-defined message templates. This allows zero-copy decoding — a field can be read directly from the network buffer without any copy or allocation. SBE is used by several major exchanges for their proprietary feeds and is increasingly used within algorithmic trading systems for internal messaging (via Aeron, Chronicle, etc.).</p>
+
+        <h4>BATS PITCH</h4>
+        <p>PITCH is CBOE/BATS's market data protocol, functionally similar to NASDAQ ITCH in providing full order book data in binary format. PITCH messages use ASCII letter identifiers for message types but encode numeric fields as binary. PITCH is used for CBOE BZX, BYX, EDGX, and EDGA exchange feeds. Understanding both ITCH and PITCH is valuable since they represent two common industry patterns for exchange-level market data despite having different byte layouts.</p>
+
+        <div class="callout callout-yellow">
+          <strong>When to use which protocol:</strong> Use FIX for order management (DMA, algorithmic trading connectivity, FX/rates/credit OTC markets). Use ITCH/PITCH for building an order book or market data analytics where latency and throughput matter. Use FAST for distributing FIX market data over multicast. Use SBE for internal system messaging where maximum performance is needed.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODULE 6: INFRASTRUCTURE & OPERATIONS
+  ========================================================== -->
+  <section class="module" id="module-6">
+    <div class="module-header" onclick="toggleModule(this)">
+      <div class="module-num">6</div>
+      <div>
+        <div class="module-title">FIX Infrastructure &amp; Operations</div>
+        <div class="module-subtitle">FIX engines, connection management, performance, DR, testing, monitoring</div>
+      </div>
+      <span class="module-toggle">&#9660;</span>
+    </div>
+    <div class="module-body">
+
+      <!-- FIX Engine Architecture -->
+      <div class="topic">
+        <h3>FIX Engine Architecture</h3>
+        <p>A FIX engine is the software library or service responsible for managing the FIX protocol stack. It handles all session-layer concerns so that application developers interact with a higher-level API (send order, receive execution report) rather than raw FIX bytes. Core components of a FIX engine include:</p>
+        <ul>
+          <li><strong>Session Manager:</strong> Manages connection state (not-connected, logon pending, active, logout pending), initiates and accepts Logon, maintains the heartbeat timer, detects and responds to TestRequests.</li>
+          <li><strong>Message Store:</strong> Persists all sent messages to durable storage (disk, database) so they can be retransmitted on demand via ResendRequest. This is critical for session recovery after disconnection. QuickFIX/N, for example, supports file-based and SQL-backed stores.</li>
+          <li><strong>Message Log:</strong> Append-only log of all messages (sent and received) with timestamps. Used for audit, debugging, reconciliation, and regulatory record-keeping. Logs should be retained for compliance purposes (typically 7 years for regulated markets).</li>
+          <li><strong>Message Parser/Serializer:</strong> Encodes application objects into FIX tag=value strings and decodes incoming FIX strings into application objects. Handles checksum computation/validation and body length calculation.</li>
+          <li><strong>Transport Adapter:</strong> Manages the underlying TCP socket, reconnection logic, SSL/TLS handshake, and data buffering.</li>
+        </ul>
+        <p>Popular open-source FIX engines include <strong>QuickFIX</strong> (C++), <strong>QuickFIX/J</strong> (Java), and <strong>QuickFIX/n</strong> (.NET). Commercial options include Cameron FIX, Onyx, TS-FIX, and SunGard/FIS BancWare FIX. The choice depends on language, latency requirements, support needs, and regulatory compliance features.</p>
+      </div>
+
+      <!-- Connection Management -->
+      <div class="topic">
+        <h3>Connection Management — Initiator vs Acceptor</h3>
+        <p>Every FIX session has two roles: the <strong>Initiator</strong> (also called the "client" or "buy-side") establishes the TCP connection and sends the first Logon message. The <strong>Acceptor</strong> (also called the "server" or "sell-side") listens for incoming connections and responds to the Logon. In practice, the sell-side broker or exchange is almost always the Acceptor; the buy-side firm is the Initiator.</p>
+        <p>FIX over <strong>SSL/TLS</strong> is standard for any session traversing a public or shared network. The TLS layer sits below the FIX session layer — FIX has no native encryption, so all security is delegated to the transport. Client certificate authentication (mutual TLS) is common between institutional counterparties. Over leased lines or VPN tunnels (co-location, direct network access), plain TCP may be used.</p>
+        <p><strong>Co-location</strong> (co-lo) is the practice of placing trading infrastructure in the same data center as the exchange matching engine. Co-lo connections typically use direct cross-connects (fiber patch panels) with round-trip latencies in the hundreds of nanoseconds to low microseconds. FIX is used even in co-lo environments for order management; OUCH or exchange-proprietary protocols are used when microsecond-level latency is needed.</p>
+        <p>The <strong>HeartBtInt (108)</strong> field in Logon specifies the interval (in seconds) between Heartbeat messages when no other message is sent. Industry standard is 30 seconds for most institutional connections. Lower values (10s, even 1s) are used in latency-sensitive environments. If no message is received within HeartBtInt + 1 second, the receiver sends a TestRequest; if still no response within another HeartBtInt interval, it logs out and reconnects.</p>
+      </div>
+
+      <!-- Performance -->
+      <div class="topic">
+        <h3>Performance Considerations</h3>
+        <p>FIX's text encoding introduces processing overhead compared to binary protocols. For high-frequency applications, several optimizations are applied:</p>
+        <ul>
+          <li><strong>Pre-built message templates:</strong> Rather than constructing messages from scratch, engines maintain pre-built byte buffers for common message types, updating only the fields that change (e.g., price, quantity, ClOrdID). This avoids repeated string formatting.</li>
+          <li><strong>Kernel bypass networking:</strong> Technologies like DPDK (Data Plane Development Kit), RDMA (Remote Direct Memory Access), or Solarflare OpenOnload allow applications to bypass the OS kernel for network I/O, reducing latency from hundreds of microseconds to single-digit microseconds or below.</li>
+          <li><strong>Message batching:</strong> For market data snapshots or post-trade reporting, batching multiple messages in one TCP write reduces system call overhead.</li>
+          <li><strong>Lock-free data structures:</strong> High-performance engines use lock-free queues and memory-mapped files to avoid mutex contention in multi-threaded environments.</li>
+          <li><strong>Minimizing allocations:</strong> Object pooling and pre-allocated message buffers reduce GC pressure (for Java/C# engines) and memory allocation overhead.</li>
+        </ul>
+        <p>Typical FIX latency benchmarks for co-located sessions range from 30–200 microseconds end-to-end (send Logon to receive Heartbeat), depending on engine implementation and hardware. Over internet connections, FIX latency is typically 1–50 milliseconds. High-throughput FIX applications can process 50,000–500,000 messages per second depending on hardware and implementation.</p>
+      </div>
+
+      <!-- Disaster Recovery -->
+      <div class="topic">
+        <h3>Disaster Recovery and Sequence Number Management</h3>
+        <p>Sequence number continuity across failures is one of the most operationally complex aspects of FIX. If a FIX engine crashes and restarts, it must continue from the last persisted sequence number — not reset to 1. Resetting sequence numbers unexpectedly will cause the counterparty to issue ResendRequests for all "missing" messages, potentially forcing a full retransmission of the day's messages.</p>
+        <p>Most production FIX deployments use <strong>intraday sequence number persistence</strong> (state is saved to disk on every message send and receive) and only reset sequence numbers at the start of a new trading day. Session reset time (typically 5pm ET or midnight UTC) is configured in the FIX engine and both counterparties must align on the reset time.</p>
+        <p>For <strong>warm standby failover</strong>, the standby FIX engine must have access to the same message store as the primary, so it can continue sequence numbers seamlessly. Technologies used include shared NFS mounts, database replication, or active-active message store replication. The failover process typically involves the standby initiating a new TCP connection and sending Logon, which the counterparty responds to with ResendRequest for any missed messages during the failover period.</p>
+        <p>In a hard failure scenario where the message store is lost, the only option is a sequence number reset (ResetSeqNumFlag=Y in Logon). This should be coordinated with the counterparty's operations team to avoid triggering automated rejection or alarm systems.</p>
+      </div>
+
+      <!-- Testing and Certification -->
+      <div class="topic">
+        <h3>Testing &amp; Certification</h3>
+        <p>FIX Protocol Ltd provides a <strong>FIX Certification</strong> program for testing conformance to the FIX standard. Certification testing focuses on session layer behavior (Logon/Logout, gap fill, sequence reset scenarios) and application layer message validation (required fields, valid enumeration values, field ordering). Passing certification gives counterparties confidence that a FIX implementation will interoperate correctly.</p>
+        <p>Before connecting to a new exchange or broker, counterparties typically go through an <strong>Integration Testing (IT)</strong> phase using the venue's UAT (User Acceptance Testing) or SIT (System Integration Testing) environment. Test plans cover the full order lifecycle: order submission, modification, cancellation, fills, and rejection scenarios. Sequence number recovery and session reset scenarios are specifically tested.</p>
+        <p>Common testing tools include <strong>QuickFIX</strong> configured as a FIX simulator, <strong>FIX Antenna</strong> test tools, proprietary exchange simulators, and custom test harnesses. FIX message logs are the primary artifact for debugging integration issues — most post-go-live issues trace back to unexpected field values, incorrect enumeration codes, or session timing problems.</p>
+
+        <h4>Common Operational Issues</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Issue</th><th>Symptom</th><th>Resolution</th></tr></thead>
+            <tbody>
+              <tr><td>Sequence gap</td><td>Counterparty sends ResendRequest</td><td>Retransmit or send GapFill; check message store integrity</td></tr>
+              <tr><td>Stale connection</td><td>No messages for extended period, heartbeat timeout</td><td>Check network path, firewall idle-timeout settings; reduce HeartBtInt</td></tr>
+              <tr><td>Checksum error</td><td>Session-level Reject (35=3) with SessionRejectReason=3</td><td>Investigate encoding issue; check for binary data in text fields</td></tr>
+              <tr><td>Unexpected Logon seq</td><td>ResendRequest or Logout on reconnect</td><td>Ensure message store persists correctly; coordinate reset if needed</td></tr>
+              <tr><td>CompID mismatch</td><td>Logon rejected immediately</td><td>Verify SenderCompID/TargetCompID match exactly (case-sensitive)</td></tr>
+              <tr><td>Clock skew</td><td>SendingTime accuracy reject</td><td>Sync servers to NTP; most venues reject messages with SendingTime >2 min from server time</td></tr>
+              <tr><td>Tag not defined for message</td><td>Reject with SessionRejectReason=2</td><td>Check FIX spec for required vs conditional vs optional fields per message type</td></tr>
+              <tr><td>Invalid value</td><td>Reject or BusinessMessageReject</td><td>Verify enumeration values (OrdType, Side, TIF) match venue-specific allowed values</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Monitoring -->
+      <div class="topic">
+        <h3>Monitoring and Observability</h3>
+        <p>Production FIX environments require comprehensive monitoring at multiple layers. <strong>Session-level monitoring</strong> tracks connection state (up/down), Logon/Logout events, heartbeat gaps, reject counts, and sequence number drift. Alerts should fire immediately on session disconnection or unexpected Logout during trading hours.</p>
+        <p><strong>Application-level monitoring</strong> tracks order flow metrics: orders submitted per second, fill rates, reject rates, cancel/replace ratios, and execution latency (time from NewOrderSingle to first ExecutionReport). Spikes in reject rates or unusual OrdRejReason distributions often indicate upstream risk system changes or configuration errors.</p>
+        <p><strong>Message rate monitoring</strong> detects both under-usage (session idle, possible connection issue) and over-usage (rate limit approaching, possible algorithmic runaway). Many venues impose message rate limits (e.g., 500 orders/second) and will throttle or disconnect sessions that exceed them.</p>
+        <p>FIX message logs should be indexed and searchable for post-trade analysis and regulatory investigation. Key queries include looking up orders by ClOrdID or OrderID, reconstructing the full lifecycle of an order (from NewOrderSingle through all ExecutionReports), and identifying all fills in a given instrument during a time window. Log retention of at least 7 years is required under MiFID II and most other regulatory regimes.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Certification Box -->
+  <div class="cert-box">
+    <div class="cert-icon">&#127891;</div>
+    <h3>FIX Protocol Training Coverage</h3>
+    <p>This study guide covers FIX Protocol fundamentals through advanced topics including FX, derivatives, and binary market data protocols. It provides the theoretical foundation for understanding electronic trading infrastructure from order submission to execution, across equities, FX, fixed income, and derivatives markets.</p>
+    <div class="cert-topics">
+      <span class="cert-topic">FIX 4.2 / 4.4</span>
+      <span class="cert-topic">FIX 5.0 / FIXT 1.1</span>
+      <span class="cert-topic">Session Layer</span>
+      <span class="cert-topic">Application Messages</span>
+      <span class="cert-topic">FX Spot / Forward / Swap</span>
+      <span class="cert-topic">NDF</span>
+      <span class="cert-topic">Interest Rate Swaps</span>
+      <span class="cert-topic">Fixed Income</span>
+      <span class="cert-topic">MiFID II / LEI</span>
+      <span class="cert-topic">NASDAQ ITCH 5.0</span>
+      <span class="cert-topic">NASDAQ OUCH</span>
+      <span class="cert-topic">FAST / SBE</span>
+      <span class="cert-topic">FIX Engine Architecture</span>
+      <span class="cert-topic">Sequence Number Management</span>
+      <span class="cert-topic">Disaster Recovery</span>
+    </div>
+  </div>
+
+</div><!-- /page-wrapper -->
+
+<footer class="site-footer">
+  FIX Protocol Training &mdash; Electronic Trading Protocols &nbsp;|&nbsp; FIX, ITCH, OUCH &amp; Market Data Infrastructure
+</footer>
+
+<!-- ===== JavaScript ===== -->
+<script>
+  // ===== Module toggle =====
+  function toggleModule(header) {
+    const module = header.closest('.module');
+    module.classList.toggle('collapsed');
+  }
+
+  // Track expanded/collapsed state
+  let allExpanded = true;
+
+  function toggleAllModules() {
+    const modules = document.querySelectorAll('.module');
+    const btn = document.getElementById('btn-expand-all');
+    if (allExpanded) {
+      modules.forEach(m => m.classList.add('collapsed'));
+      btn.textContent = 'Expand All';
+      allExpanded = false;
+    } else {
+      modules.forEach(m => m.classList.remove('collapsed'));
+      btn.textContent = 'Collapse All';
+      allExpanded = true;
+    }
+  }
+
+  // ===== Search =====
+  const searchInput = document.getElementById('search-input');
+  const searchCount = document.getElementById('search-count');
+  let searchTimeout = null;
+
+  searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => performSearch(this.value.trim()), 150);
+  });
+
+  function performSearch(query) {
+    // Clear previous highlights
+    clearHighlights();
+
+    if (!query) {
+      // Restore all sections
+      document.querySelectorAll('.topic').forEach(t => t.classList.remove('search-hidden'));
+      document.querySelectorAll('.module').forEach(m => m.classList.remove('search-hidden'));
+      searchCount.textContent = '';
+      return;
+    }
+
+    const lowerQuery = query.toLowerCase();
+    let matchCount = 0;
+
+    document.querySelectorAll('.topic').forEach(topic => {
+      const text = topic.textContent.toLowerCase();
+      if (text.includes(lowerQuery)) {
+        topic.classList.remove('search-hidden');
+        matchCount++;
+        highlightText(topic, query);
+      } else {
+        topic.classList.add('search-hidden');
+      }
+    });
+
+    // Show/hide modules based on whether they have visible topics
+    document.querySelectorAll('.module').forEach(module => {
+      const visibleTopics = module.querySelectorAll('.topic:not(.search-hidden)');
+      if (visibleTopics.length > 0) {
+        module.classList.remove('search-hidden');
+        module.classList.remove('collapsed'); // Expand modules with matches
+      } else {
+        module.classList.add('search-hidden');
+      }
+    });
+
+    searchCount.textContent = matchCount > 0 ? `${matchCount} section${matchCount !== 1 ? 's' : ''} matched` : 'No matches';
+  }
+
+  function highlightText(element, query) {
+    // Only highlight in text nodes within p, li, h3, h4, td elements (not code blocks)
+    const targets = element.querySelectorAll('p, li, h3, h4, thead th');
+    const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+
+    targets.forEach(el => {
+      if (!el.closest('.code-block')) {
+        el.innerHTML = el.innerHTML.replace(regex, '<mark>$1</mark>');
+      }
+    });
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll('mark').forEach(mark => {
+      const parent = mark.parentNode;
+      parent.replaceChild(document.createTextNode(mark.textContent), mark);
+      parent.normalize();
+    });
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  // ===== Smooth scroll for nav links =====
+  document.querySelectorAll('.module-nav a').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        // Ensure module is expanded when navigated to
+        target.classList.remove('collapsed');
+        const offset = 70; // account for sticky search bar
+        const top = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
