@@ -40,7 +40,28 @@ FIX-Lab is a web-based training platform for FIX (Financial Information eXchange
 5. ITCH & OUCH Protocols — binary market data, order entry
 6. Infrastructure & Operations — FIX engines, performance, DR
 
+## Server
+
+- **Remote:** `root@204.168.194.178` (SSH alias: `veos`) — shared with cEO-Lab
+- **Deploy:** `rsync` to server, then restart app process
+- **App access:** `http://localhost:8081/` via SSH forwarding (`ssh -L 8081:localhost:8081 veos`). Never use direct server IP.
+- **App process:** `/root/FIX-Lab/.venv/bin/python main.py` in `app/`
+- **Venv:** Symlinked to `/root/cEO-Lab/.venv` (shared with cEO-Lab)
+- **Log file:** `/tmp/fix-lab.log`
+- **Restart app:** `ssh veos 'pkill -f "python.*FIX-Lab.*main.py" 2>/dev/null; sleep 1; cd /root/FIX-Lab/app && nohup /root/FIX-Lab/.venv/bin/python main.py > /tmp/fix-lab.log 2>&1 &'`
+
+### Deployment
+
+1. Sync: `rsync -avz --exclude='.git' --exclude='.venv' --exclude='__pycache__' . veos:/root/FIX-Lab/`
+2. SSH to restart: kill old process, start new one
+3. App auto-serves on port 8081
+
 ## Conventions
+
+### Commits
+
+- No `Co-Authored-By` trailers
+- Use conventional commit style: `feat:`, `fix:`, `docs:`, etc.
 
 ### Frontend
 - Vanilla JS only — no frameworks, no build tools
@@ -52,12 +73,3 @@ FIX-Lab is a web-based training platform for FIX (Financial Information eXchange
 - **Python:** FastAPI, uvicorn
 - **Frontend:** Vanilla JS, HTML, CSS
 - **Port:** 8081 (to not conflict with cEO-Lab on 8080)
-
-## Running
-
-```bash
-cd app
-pip install -r ../requirements.txt
-python main.py
-# Access at http://localhost:8081/
-```
